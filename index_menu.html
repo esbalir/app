@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Menú Principal - Esbalir</title>
+<title>YOU CONTROL DEPORTIVO | Menú Principal</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 body {
   font-family: 'Inter', sans-serif;
-  background: #0047AB !important; /* Azul eléctrico forzado */
+  background: #0047AB !important;
   min-height: 100vh;
 }
 .pattern-bg {
@@ -31,6 +32,15 @@ body {
   }
 }
 </style>
+<script>
+  (function () {
+    const validada = localStorage.getItem('ycd_licencia_validada');
+    const clubId = localStorage.getItem('ycd_club_id');
+    if (validada !== 'true' || !clubId) {
+      window.location.replace('index.html');
+    }
+  })();
+</script>
 </head>
 <body class="pattern-bg min-h-screen flex flex-col justify-between" oncontextmenu="return false">
 
@@ -38,16 +48,23 @@ body {
         <!-- Banner Superior -->
         <div class="banner-top shadow-md"></div>
 
-        <!-- Barra de navegación de usuario y cierre de sesión -->
+        <!-- Barra de navegación del club y licencia -->
         <header class="bg-white/95 backdrop-blur border-b border-amber-500/30 px-6 py-4 shadow-sm">
-            <div class="container mx-auto flex justify-between items-center">
+            <div class="container mx-auto flex flex-wrap justify-between items-center gap-3">
                 <div>
-                    <h1 class="text-lg font-black text-slate-900">Panel de Control</h1>
-                    <span id="userEmail" class="text-xs font-semibold text-slate-500">Cargando usuario...</span>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-amber-700">You Control Deportivo</p>
+                    <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                        <h1 id="clubNombreHeader" class="text-lg font-black text-slate-900 uppercase">Panel de Control</h1>
+                        <span id="deporteBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-extrabold uppercase">
+                            <i class="fas fa-trophy"></i> <span id="deporteTexto">DEPORTE</span>
+                        </span>
+                    </div>
+                    <span id="licenciaInfo" class="text-xs font-semibold text-slate-500">Licencia activa</span>
                 </div>
-                <button id="btnLogout" class="py-2 px-4 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 shadow-sm transition text-sm flex items-center gap-2">
+
+                <button id="btnLogout" type="button" class="py-2 px-4 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 shadow-sm transition text-sm flex items-center gap-2 cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    Cerrar Sesión
+                    Cambiar Licencia
                 </button>
             </div>
         </header>
@@ -86,7 +103,7 @@ body {
                     <span class="mt-6 text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1 group-hover:translate-x-1 transition">Acceder &rarr;</span>
                 </a>
 
-                <!-- Tarjeta: Nómina (Actualizada a index_nomina.html) -->
+                <!-- Tarjeta: Nómina -->
                 <a href="index_nomina.html" class="bg-white p-6 rounded-xl shadow-lg border-2 border-amber-600/60 hover:border-amber-600 hover:shadow-2xl transition transform hover:-translate-y-1 flex flex-col justify-between group">
                     <div>
                         <div class="w-12 h-12 rounded-lg bg-amber-50 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition text-amber-700">
@@ -116,39 +133,35 @@ body {
 
     <!-- Pie de página -->
     <footer class="text-center py-4 text-blue-200 text-xs mt-10">
-        <p>Sistema de Control y Estadísticas Deportivas &copy; 2026 Esbalir</p>
+        <p id="footerTexto">You Control Deportivo &copy; 2026</p>
     </footer>
 
-<script type="module">
-window.addEventListener('keydown',function(e){if(e.keyCode==123||(e.ctrlKey&&e.shiftKey&&(e.keyCode==73||e.keyCode==74||e.keyCode==67))||(e.ctrlKey&&e.keyCode==85)){e.preventDefault();return false;}});
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-
-const app = initializeApp({
-  apiKey: "AIzaSyBXtzQIu0q2TrfmasOtlahQHH8IxRXt8Xg",
-  authDomain: "esbalir-bc3ee.firebaseapp.com",
-  projectId: "esbalir-bc3ee",
-  storageBucket: "esbalir-bc3ee.firebasestorage.app",
-  messagingSenderId: "679569110180",
-  appId: "1:679569110180:web:9a27856b62acd717406231"
-});
-
-const auth = getAuth(app);
-
-// Control de sesión activa
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    document.getElementById('userEmail').textContent = `Conectado como: ${user.email}`;
-  } else {
-    location.href = 'index.html';
+<script>
+window.addEventListener('keydown', function(e) {
+  if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) {
+    e.preventDefault();
+    return false;
   }
 });
 
-// Botón de salir
-document.getElementById('btnLogout').addEventListener('click', async () => {
-  await signOut(auth);
-  location.href = 'index.html';
+document.addEventListener('DOMContentLoaded', () => {
+  const clubId = localStorage.getItem('ycd_club_id') || '';
+  const clubNombre = localStorage.getItem('ycd_club_nombre') || 'Club Activo';
+  const deporte = localStorage.getItem('ycd_deporte') || 'Deporte';
+
+  document.getElementById('clubNombreHeader').textContent = clubNombre;
+  document.getElementById('deporteTexto').textContent = deporte.toUpperCase();
+  document.getElementById('licenciaInfo').textContent = clubId ? `Licencia: ${clubId}` : 'Licencia activa';
+  document.getElementById('footerTexto').textContent = `You Control Deportivo · ${clubNombre} © 2026`;
+});
+
+document.getElementById('btnLogout').addEventListener('click', () => {
+  localStorage.removeItem('ycd_licencia_validada');
+  localStorage.removeItem('ycd_club_id');
+  localStorage.removeItem('ycd_club_nombre');
+  localStorage.removeItem('ycd_deporte');
+  localStorage.removeItem('ycd_supa_config');
+  window.location.replace('index.html');
 });
 </script>
 </body>
