@@ -1,40 +1,67 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Acceso - Esbalir</title>
-<link rel="manifest" href="manifest.json">
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
-<style>
-body {
-  font-family: 'Inter', sans-serif;
-  background: #0047AB !important; /* Azul eléctrico forzado */
-  min-height: 100vh;
-}
-.pattern-bg {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-.banner-top {
-  background-image: url('img/banner.png');
-  background-size: cover;
-  background-position: center;
-  height: 180px;
-  width: 100%;
-  border-top-left-radius: 0.75rem;
-  border-top-right-radius: 0.75rem;
-  position: relative;
-  box-shadow: inset 0 0 15px rgba(0,0,0,0.4);
-}
-@media (min-width: 640px) {
-  .banner-top {
-    height: 200px;
-  }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Esbalir | Activación del Sistema</title>
+    <link rel="manifest" href="manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+            colors: {
+              esbalir: {
+                azul: '#0047AB',
+                oscuro: '#1E3A8A',
+                mostaza: '#D97706',
+                ambar: '#F59E0B'
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0047AB;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+            background-size: 24px 24px;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+    </style>
+    <script>
+        window.deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            window.deferredPrompt = e;
+        });
+
+        function esPWAInstalada() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const esIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+            const guiaIos = document.getElementById('guiaIosSafari');
+
+            if (esIos && !esPWAInstalada() && guiaIos) {
+                guiaIos.classList.remove('hidden');
+            }
+
+            const validada = localStorage.getItem('esbalir_licencia_validada');
+            const clubId = localStorage.getItem('esbalir_club_id');
+
+            if (validada === 'true' && clubId) {
+                window.location.replace('index_menu.html');
+            }
+        });
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error', err));
@@ -42,214 +69,224 @@ body {
         }
     </script>
 </head>
-<body class="pattern-bg flex flex-col items-center justify-center p-4" oncontextmenu="return false">
+<body class="min-h-screen flex items-center justify-center p-4 antialiased text-slate-800" oncontextmenu="return false">
 
-    <!-- Contenedor Principal -->
-    <div class="w-full max-w-md bg-white rounded-xl shadow-2xl overflow-hidden border border-white/20 my-auto" id="mainContainer">
-        
-        <!-- Banner superior deportivo -->
-        <div class="banner-top">
-            <div class="absolute top-3 left-3 z-10">
-                <span class="text-white text-[10px] font-bold tracking-wider uppercase bg-amber-600 px-2.5 py-1 rounded shadow">Oficial</span>
-            </div>
+    <div id="cardActivacion" class="bg-white p-7 sm:p-8 rounded-3xl shadow-2xl border border-white/20 w-full max-w-md text-center space-y-5">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-esbalir-mostaza flex items-center justify-center mx-auto text-2xl shadow-inner">
+            <i class="fas fa-shield-halved"></i>
         </div>
 
-        <!-- Formulario y Contenido -->
-        <div class="p-8">
-            <div class="text-center mb-6">
-                <h1 class="text-xl font-black text-slate-900 tracking-tight">Escuela de Baloncesto Iribarren (ESBALIR)</h1>
-                <p class="text-xs text-slate-600 mt-1 font-semibold">Control de Atletas y Administración Deportiva</p>
-            </div>
-
-            <form id="loginForm" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Correo Electrónico</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M2.94 6.34A2 2 0 014.82 5h10.36a2 2 0 011.88 1.34L10 10.5 2.94 6.34zM2 8.12l8 4.67 8-4.67V13a2 2 0 01-2 2H4a2 2 0 01-2-2V8.12z"/>
-                            </svg>
-                        </span>
-                        <input type="email" id="email" required placeholder="tu@correo.com" class="block w-full pl-10 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Contraseña</label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
-                            </svg>
-                        </span>
-                        <input type="password" id="password" required placeholder="••••••••" class="block w-full pl-10 pr-3 py-3 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between text-xs pt-1">
-                    <button type="button" onclick="recuperarPassword()" class="text-blue-900 hover:text-amber-600 font-semibold transition focus:outline-none">¿Olvidaste tu contraseña?</button>
-                </div>
-
-                <button type="submit" id="btnSubmit" class="w-full py-3 px-4 text-white font-extrabold rounded-lg shadow-lg transition transform active:scale-95" style="background-color: #D97706;">Ingresar al Sistema</button>
-
-                <p id="errorMsg" class="text-red-500 text-xs text-center font-medium mt-3 hidden p-2 bg-red-50 rounded border border-red-100"></p>
-                <p id="successMsg" class="text-emerald-700 text-xs text-center font-medium mt-3 hidden p-2 bg-emerald-50 rounded border border-emerald-100"></p>
-            </form>
+        <div>
+            <h1 class="text-xl font-black text-esbalir-oscuro uppercase tracking-tight">ESBALIR</h1>
+            <p class="text-xs font-bold text-esbalir-mostaza uppercase tracking-widest mt-1">Activación por Licencia Serial</p>
         </div>
-        
-        <!-- Pie de tarjeta -->
-        <div class="bg-slate-50 px-8 py-3 border-t border-slate-100 text-center">
-            <p class="text-[11px] text-slate-400 font-medium">Sistema de Gestión Esbalir</p>
+
+        <div id="guiaIosSafari" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-left space-y-2 text-xs text-amber-900">
+            <div class="flex items-center gap-2 font-black text-amber-800 uppercase text-[11px] tracking-wider">
+                <i class="fab fa-apple text-sm"></i> Instalación en iPhone / iPad
+            </div>
+            <p class="leading-relaxed">Para instalar la app desde Safari:</p>
+            <ol class="list-decimal list-inside space-y-1 font-semibold text-[11px] text-amber-800">
+                <li>Toca <strong class="text-slate-900">Compartir</strong>.</li>
+                <li>Selecciona <strong class="text-slate-900">"Añadir a la pantalla de inicio"</strong>.</li>
+                <li>Abre el acceso directo desde tu pantalla principal.</li>
+            </ol>
+        </div>
+
+        <div class="text-left space-y-2">
+            <div class="flex justify-between items-center">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Pega tu código de licencia:</label>
+                <button type="button" id="btnPegarPortapapeles" class="text-[11px] font-bold text-esbalir-azul hover:underline flex items-center gap-1 cursor-pointer">
+                    <i class="fas fa-paste"></i> Pegar automático
+                </button>
+            </div>
+            <textarea id="tokenInput" placeholder="Pega el código aquí..." class="w-full h-28 p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 outline-none focus:ring-2 focus:ring-amber-500 resize-none"></textarea>
+        </div>
+
+        <button id="btnActivarEInstalar" type="button" class="w-full py-3.5 px-4 bg-esbalir-mostaza hover:bg-amber-600 text-white font-black rounded-xl shadow-lg transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fas fa-download text-sm"></i> Activar Licencia e Instalar
+        </button>
+
+        <div id="statusMsg" class="text-xs font-bold text-slate-500 min-h-[1rem]"></div>
+
+        <div class="pt-2 border-t border-slate-100 text-center">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Sistema de Gestión Deportiva</span>
         </div>
     </div>
 
-<script type="module">
-window.addEventListener('keydown',function(e){if(e.keyCode==123||(e.ctrlKey&&e.shiftKey&&(e.keyCode==73||e.keyCode==74||e.keyCode==67))||(e.ctrlKey&&e.keyCode==85)){e.preventDefault();return false;}});
+    <script type="module">
+        window.addEventListener('keydown', function(e) {
+            if (e.keyCode == 123 || (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 74 || e.keyCode == 67)) || (e.ctrlKey && e.keyCode == 85)) {
+                e.preventDefault();
+                return false;
+            }
+        });
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const app = initializeApp({
-  apiKey: "AIzaSyBXtzQIu0q2TrfmasOtlahQHH8IxRXt8Xg",
-  authDomain: "esbalir-bc3ee.firebaseapp.com",
-  projectId: "esbalir-bc3ee",
-  storageBucket: "esbalir-bc3ee.firebasestorage.app",
-  messagingSenderId: "679569110180",
-  appId: "1:679569110180:web:9a27856b62acd717406231"
-});
+        // PROYECTO CENTRAL DE LICENCIAS
+        const LICENCIAS_SUPA_URL = "https://fudwgwxtpvmtsthptbts.supabase.co";
+        const LICENCIAS_SUPA_KEY = "sb_publishable_maa8DtIhdcnW0u0G8sxU2w_-lMCOV_P";
+        const supaLicencias = createClient(LICENCIAS_SUPA_URL, LICENCIAS_SUPA_KEY);
 
-const auth = getAuth(app);
-const db = getFirestore(app);
+        const getHardwareID = () => {
+            let hw = localStorage.getItem('esbalir_hw_id');
+            if (!hw) {
+                hw = btoa(`${navigator.userAgent}|${navigator.language}|${screen.width}x${screen.height}|${Date.now()}`).slice(0, 48);
+                localStorage.setItem('esbalir_hw_id', hw);
+            }
+            return hw;
+        };
 
-window.deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    window.deferredPrompt = e;
-});
-
-function getDeviceFingerprint() {
-  let deviceId = localStorage.getItem('esbalir_device_id');
-  if (!deviceId) {
-    deviceId = 'dev_' + Math.random().toString(36).substring(2) + Date.now().toString(36);
-    localStorage.setItem('esbalir_device_id', deviceId);
-  }
-  return deviceId;
-}
-
-window.recuperarPassword = async () => {
-  const email = document.getElementById('email').value.trim();
-  const errEl = document.getElementById('errorMsg');
-  const succEl = document.getElementById('successMsg');
-
-  errEl.classList.add('hidden');
-  succEl.classList.add('hidden');
-
-  if (!email) {
-    errEl.textContent = 'Por favor, introduce tu correo electrónico primero en el campo superior.';
-    errEl.classList.remove('hidden');
-    document.getElementById('email').focus();
-    return;
-  }
-
-  try {
-    await sendPasswordResetEmail(auth, email);
-    succEl.textContent = '¡Correo de recuperación enviado! Revisa tu bandeja de entrada o spam.';
-    succEl.classList.remove('hidden');
-  } catch (err) {
-    console.error("Error al enviar correo de recuperación:", err);
-    let mensaje = err.message;
-    if (err.code === 'auth/user-not-found') {
-      mensaje = 'No existe una cuenta registrada con este correo.';
-    } else if (err.code === 'auth/invalid-email') {
-      mensaje = 'El formato del correo electrónico no es válido.';
-    }
-    errEl.textContent = 'Error: ' + mensaje;
-    errEl.classList.remove('hidden');
-  }
-};
-
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-  const errEl = document.getElementById('errorMsg');
-  const succEl = document.getElementById('successMsg');
-  const btn = document.getElementById('btnSubmit');
-  
-  errEl.classList.add('hidden');
-  succEl.classList.add('hidden');
-  btn.disabled = true;
-  btn.textContent = 'Verificando acceso...';
-
-  try {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    const user = userCredential.user;
-    
-    let targetUrl = 'index_menu.html';
-
-    if (email !== 'admin@esbalir.com') {
-      const deviceId = getDeviceFingerprint();
-      const deviceDocId = `${user.uid}_${deviceId}`;
-      const deviceRef = doc(db, 'authorized_devices', deviceDocId);
-      const deviceSnap = await getDoc(deviceRef);
-
-      if (!deviceSnap.exists() || deviceSnap.data().approved !== true) {
-        await setDoc(deviceRef, {
-          userId: user.uid,
-          email: user.email,
-          deviceId: deviceId,
-          userAgent: navigator.userAgent,
-          approved: false,
-          requestedAt: new Date().toISOString()
-        }, { merge: true });
-
-        await signOut(auth);
-        errEl.textContent = 'Dispositivo pendiente de aprobación por el administrador.';
-        errEl.classList.remove('hidden');
-        btn.disabled = false;
-        btn.textContent = 'Ingresar al Sistema';
-        return;
-      }
-    }
-
-    // Credenciales correctas y dispositivo autorizado -> Mostrar pantalla de éxito y PWA
-    document.getElementById('mainContainer').innerHTML = `
-        <div class="p-8 text-center">
-            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold shadow-inner">
-                ✓
-            </div>
-            <h2 class="text-xl font-black text-slate-900 mb-2">¡Acceso Correcto!</h2>
-            <p class="text-xs text-slate-600 mb-6 leading-relaxed">
-                Puedes instalar la aplicación en tu dispositivo para un acceso rápido o entrar directamente al menú principal.
-            </p>
-            
-            <button id="btnInstalar" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow-lg transition transform active:scale-95 text-sm mb-3">
-                INSTALAR APLICACIÓN
-            </button>
-            <button onclick="window.location.href='${targetUrl}'" class="w-full py-3 px-4 bg-slate-600 hover:bg-slate-700 text-white font-extrabold rounded-xl shadow-lg transition transform active:scale-95 text-sm">
-                ENTRAR AL MENÚ
-            </button>
-        </div>
-    `;
-
-    document.getElementById('btnInstalar').addEventListener('click', async () => {
-        if (window.deferredPrompt) {
-            window.deferredPrompt.prompt();
-            const { outcome } = await window.deferredPrompt.userChoice;
-            window.deferredPrompt = null;
+        function obtenerIconoDeporte(deporte) {
+            const d = (deporte || '').toLowerCase();
+            if (d.includes('baloncesto') || d.includes('basket')) return 'fa-basketball';
+            if (d.includes('volei') || d.includes('voley') || d.includes('volley')) return 'fa-volleyball';
+            if (d.includes('futbol') || d.includes('fútbol')) return 'fa-futbol';
+            if (d.includes('beisbol') || d.includes('béisbol') || d.includes('softbol')) return 'fa-baseball-bat-ball';
+            if (d.includes('natacion') || d.includes('natación')) return 'fa-person-swimming';
+            return 'fa-trophy';
         }
-        window.location.href = targetUrl;
-    });
 
-  } catch (err) {
-    console.error("Error detallado en login:", err);
-    errEl.textContent = 'Credenciales incorrectas o error de conexión.';
-    errEl.classList.remove('hidden');
-    btn.disabled = false;
-    btn.textContent = 'Ingresar al Sistema';
-  }
-});
-</script>
+        document.getElementById('btnPegarPortapapeles').addEventListener('click', async () => {
+            const statusEl = document.getElementById('statusMsg');
+            try {
+                const texto = await navigator.clipboard.readText();
+                if (texto) {
+                    document.getElementById('tokenInput').value = texto.trim();
+                    statusEl.className = "text-xs font-bold text-emerald-600";
+                    statusEl.textContent = "Código pegado.";
+                }
+            } catch {
+                statusEl.className = "text-xs font-bold text-amber-600";
+                statusEl.textContent = "Pega el código manualmente en el recuadro.";
+            }
+        });
+
+        function mostrarPantallaExito(clubNombre, clubId, deporte) {
+            const icono = obtenerIconoDeporte(deporte);
+            const etiquetaDeporte = deporte ? deporte.toUpperCase() : 'DEPORTE REGISTRADO';
+
+            document.getElementById('cardActivacion').innerHTML = `
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-black">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-xl font-black text-esbalir-oscuro">¡Sistema Activado!</h2>
+                    <p class="text-sm font-extrabold text-slate-800">${clubNombre || clubId}</p>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-xs font-black uppercase tracking-wider">
+                        <i class="fas ${icono}"></i> ${etiquetaDeporte}
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Instala la aplicación en tu dispositivo para un acceso rápido o entra directamente al menú.
+                </p>
+                <button id="btnInstalarApp" type="button" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow-lg transition text-xs uppercase tracking-wider cursor-pointer">
+                    <i class="fas fa-download mr-1"></i> Instalar Aplicación
+                </button>
+                <button onclick="window.location.replace('index_menu.html')" type="button" class="w-full py-3 px-4 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded-xl transition text-xs uppercase tracking-wider cursor-pointer">
+                    Entrar al Menú
+                </button>
+            `;
+
+            document.getElementById('btnInstalarApp').addEventListener('click', async () => {
+                if (window.deferredPrompt) {
+                    window.deferredPrompt.prompt();
+                    await window.deferredPrompt.userChoice;
+                    window.deferredPrompt = null;
+                }
+                window.location.replace('index_menu.html');
+            });
+        }
+
+        document.getElementById('btnActivarEInstalar').addEventListener('click', async () => {
+            const rawToken = document.getElementById('tokenInput').value.trim();
+            const statusEl = document.getElementById('statusMsg');
+            const btn = document.getElementById('btnActivarEInstalar');
+
+            if (!rawToken) {
+                statusEl.className = "text-xs font-bold text-red-600";
+                statusEl.textContent = "Pega el código de licencia primero.";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validando...';
+            statusEl.className = "text-xs font-bold text-slate-500";
+            statusEl.textContent = "Verificando licencia y disciplina deportiva...";
+
+            try {
+                const decodedJson = decodeURIComponent(escape(atob(rawToken)));
+                const tokenData = JSON.parse(decodedJson);
+
+                const clubId = (tokenData.clubId || '').trim().toUpperCase();
+                if (!clubId) throw new Error("Código de licencia inválido.");
+
+                const hwID = getHardwareID();
+
+                const { data: lic, error: licError } = await supaLicencias
+                    .from('licencias')
+                    .select('*')
+                    .eq('id', clubId)
+                    .maybeSingle();
+
+                if (licError) throw licError;
+                if (!lic) throw new Error("Licencia no encontrada en el servidor central.");
+                if (lic.activa === false) throw new Error("Esta licencia está desactivada.");
+
+                const equipos = Array.isArray(lic.equipos) ? lic.equipos : [];
+                const limiteStr = String(lic.limite_dispositivos || tokenData.limite || '3');
+                const esIlimitado = limiteStr.toLowerCase() === 'ilimitado';
+                const limiteNum = parseInt(limiteStr, 10) || 3;
+
+                if (!equipos.includes(hwID) && !esIlimitado && equipos.length >= limiteNum) {
+                    throw new Error("Límite de dispositivos alcanzado para esta licencia.");
+                }
+
+                if (!equipos.includes(hwID)) {
+                    const { error: updError } = await supaLicencias
+                        .from('licencias')
+                        .update({
+                            equipos: [...equipos, hwID],
+                            updated_at: new Date().toISOString()
+                        })
+                        .eq('id', clubId);
+                    if (updError) throw updError;
+                }
+
+                // Datos del equipo, deporte y proyecto Supabase propio
+                const supaUrlEquipo = lic.supabase_url || tokenData.supabaseUrl;
+                const supaKeyEquipo = lic.supabase_key || tokenData.supabaseKey;
+                const bucketEquipo = lic.bucket || tokenData.bucket || 'atletasesbalir1';
+                const clubNombre = lic.nombre || tokenData.clubNombre || clubId;
+                const deporteEquipo = (lic.deporte || tokenData.deporte || 'Deporte').trim();
+
+                if (!supaUrlEquipo || !supaKeyEquipo) {
+                    throw new Error("La licencia no tiene configurado un proyecto Supabase para el equipo.");
+                }
+
+                localStorage.setItem('esbalir_licencia_validada', 'true');
+                localStorage.setItem('esbalir_club_id', clubId);
+                localStorage.setItem('esbalir_club_nombre', clubNombre);
+                localStorage.setItem('esbalir_deporte', deporteEquipo);
+                localStorage.setItem('esbalir_supa_config', JSON.stringify({
+                    supabaseUrl: supaUrlEquipo,
+                    supabaseKey: supaKeyEquipo,
+                    bucket: bucketEquipo,
+                    clubId: clubId,
+                    clubNombre: clubNombre,
+                    deporte: deporteEquipo
+                }));
+
+                mostrarPantallaExito(clubNombre, clubId, deporteEquipo);
+            } catch (err) {
+                console.error("Error de activación:", err);
+                statusEl.className = "text-xs font-bold text-red-600";
+                statusEl.textContent = err.message || "Error al validar la licencia.";
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-download text-sm"></i> Activar Licencia e Instalar';
+            }
+        });
+    </script>
 </body>
 </html>
