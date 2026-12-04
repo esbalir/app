@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Esbalir | Activación del Sistema</title>
+    <title>YOU CONTROL DEPORTIVO | Activación</title>
     <link rel="manifest" href="manifest.json">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
           extend: {
             fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
             colors: {
-              esbalir: {
+              ycd: {
                 azul: '#0047AB',
                 oscuro: '#1E3A8A',
                 mostaza: '#D97706',
@@ -54,8 +54,8 @@
                 guiaIos.classList.remove('hidden');
             }
 
-            const validada = localStorage.getItem('esbalir_licencia_validada');
-            const clubId = localStorage.getItem('esbalir_club_id');
+            const validada = localStorage.getItem('ycd_licencia_validada');
+            const clubId = localStorage.getItem('ycd_club_id');
 
             if (validada === 'true' && clubId) {
                 window.location.replace('index_menu.html');
@@ -72,13 +72,13 @@
 <body class="min-h-screen flex items-center justify-center p-4 antialiased text-slate-800" oncontextmenu="return false">
 
     <div id="cardActivacion" class="bg-white p-7 sm:p-8 rounded-3xl shadow-2xl border border-white/20 w-full max-w-md text-center space-y-5">
-        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-esbalir-mostaza flex items-center justify-center mx-auto text-2xl shadow-inner">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-ycd-mostaza flex items-center justify-center mx-auto text-2xl shadow-inner">
             <i class="fas fa-shield-halved"></i>
         </div>
 
         <div>
-            <h1 class="text-xl font-black text-esbalir-oscuro uppercase tracking-tight">ESBALIR</h1>
-            <p class="text-xs font-bold text-esbalir-mostaza uppercase tracking-widest mt-1">Activación por Licencia Serial</p>
+            <h1 class="text-xl font-black text-ycd-oscuro uppercase tracking-tight">YOU CONTROL DEPORTIVO</h1>
+            <p class="text-xs font-bold text-ycd-mostaza uppercase tracking-widest mt-1">Activación de Licencia por Club</p>
         </div>
 
         <div id="guiaIosSafari" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-left space-y-2 text-xs text-amber-900">
@@ -96,21 +96,21 @@
         <div class="text-left space-y-2">
             <div class="flex justify-between items-center">
                 <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Pega tu código de licencia:</label>
-                <button type="button" id="btnPegarPortapapeles" class="text-[11px] font-bold text-esbalir-azul hover:underline flex items-center gap-1 cursor-pointer">
+                <button type="button" id="btnPegarPortapapeles" class="text-[11px] font-bold text-ycd-azul hover:underline flex items-center gap-1 cursor-pointer">
                     <i class="fas fa-paste"></i> Pegar automático
                 </button>
             </div>
-            <textarea id="tokenInput" placeholder="Pega el código aquí..." class="w-full h-28 p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 outline-none focus:ring-2 focus:ring-amber-500 resize-none"></textarea>
+            <textarea id="tokenInput" placeholder="Pega el serial de tu club aquí..." class="w-full h-28 p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 outline-none focus:ring-2 focus:ring-amber-500 resize-none"></textarea>
         </div>
 
-        <button id="btnActivarEInstalar" type="button" class="w-full py-3.5 px-4 bg-esbalir-mostaza hover:bg-amber-600 text-white font-black rounded-xl shadow-lg transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+        <button id="btnActivarEInstalar" type="button" class="w-full py-3.5 px-4 bg-ycd-mostaza hover:bg-amber-600 text-white font-black rounded-xl shadow-lg transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
             <i class="fas fa-download text-sm"></i> Activar Licencia e Instalar
         </button>
 
         <div id="statusMsg" class="text-xs font-bold text-slate-500 min-h-[1rem]"></div>
 
         <div class="pt-2 border-t border-slate-100 text-center">
-            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Sistema de Gestión Deportiva</span>
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">You Control Deportivo · Sistema Multiclub</span>
         </div>
     </div>
 
@@ -130,10 +130,10 @@
         const supaLicencias = createClient(LICENCIAS_SUPA_URL, LICENCIAS_SUPA_KEY);
 
         const getHardwareID = () => {
-            let hw = localStorage.getItem('esbalir_hw_id');
+            let hw = localStorage.getItem('ycd_hw_id');
             if (!hw) {
                 hw = btoa(`${navigator.userAgent}|${navigator.language}|${screen.width}x${screen.height}|${Date.now()}`).slice(0, 48);
-                localStorage.setItem('esbalir_hw_id', hw);
+                localStorage.setItem('ycd_hw_id', hw);
             }
             return hw;
         };
@@ -172,14 +172,14 @@
                     <i class="fas fa-check"></i>
                 </div>
                 <div class="space-y-2">
-                    <h2 class="text-xl font-black text-esbalir-oscuro">¡Sistema Activado!</h2>
-                    <p class="text-sm font-extrabold text-slate-800">${clubNombre || clubId}</p>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">You Control Deportivo</p>
+                    <h2 class="text-xl font-black text-ycd-oscuro uppercase">${clubNombre || clubId}</h2>
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-xs font-black uppercase tracking-wider">
                         <i class="fas ${icono}"></i> ${etiquetaDeporte}
                     </div>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Instala la aplicación en tu dispositivo para un acceso rápido o entra directamente al menú.
+                    Club activado correctamente. Instala la aplicación en tu dispositivo o ingresa al panel principal.
                 </p>
                 <button id="btnInstalarApp" type="button" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow-lg transition text-xs uppercase tracking-wider cursor-pointer">
                     <i class="fas fa-download mr-1"></i> Instalar Aplicación
@@ -213,7 +213,7 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validando...';
             statusEl.className = "text-xs font-bold text-slate-500";
-            statusEl.textContent = "Verificando licencia y disciplina deportiva...";
+            statusEl.textContent = "Verificando licencia del club...";
 
             try {
                 const decodedJson = decodeURIComponent(escape(atob(rawToken)));
@@ -240,7 +240,7 @@
                 const limiteNum = parseInt(limiteStr, 10) || 3;
 
                 if (!equipos.includes(hwID) && !esIlimitado && equipos.length >= limiteNum) {
-                    throw new Error("Límite de dispositivos alcanzado para esta licencia.");
+                    throw new Error("Límite de dispositivos alcanzado para este club.");
                 }
 
                 if (!equipos.includes(hwID)) {
@@ -254,31 +254,31 @@
                     if (updError) throw updError;
                 }
 
-                // Datos del equipo, deporte y proyecto Supabase propio
-                const supaUrlEquipo = lic.supabase_url || tokenData.supabaseUrl;
-                const supaKeyEquipo = lic.supabase_key || tokenData.supabaseKey;
-                const bucketEquipo = lic.bucket || tokenData.bucket || 'atletasesbalir1';
+                // Credenciales del proyecto Supabase propio del club
+                const supaUrlClub = lic.supabase_url || tokenData.supabaseUrl;
+                const supaKeyClub = lic.supabase_key || tokenData.supabaseKey;
+                const bucketClub = lic.bucket || tokenData.bucket || 'atletas';
                 const clubNombre = lic.nombre || tokenData.clubNombre || clubId;
-                const deporteEquipo = (lic.deporte || tokenData.deporte || 'Deporte').trim();
+                const deporteClub = (lic.deporte || tokenData.deporte || 'Deporte').trim();
 
-                if (!supaUrlEquipo || !supaKeyEquipo) {
-                    throw new Error("La licencia no tiene configurado un proyecto Supabase para el equipo.");
+                if (!supaUrlClub || !supaKeyClub) {
+                    throw new Error("La licencia no tiene configurado un proyecto Supabase para este club.");
                 }
 
-                localStorage.setItem('esbalir_licencia_validada', 'true');
-                localStorage.setItem('esbalir_club_id', clubId);
-                localStorage.setItem('esbalir_club_nombre', clubNombre);
-                localStorage.setItem('esbalir_deporte', deporteEquipo);
-                localStorage.setItem('esbalir_supa_config', JSON.stringify({
-                    supabaseUrl: supaUrlEquipo,
-                    supabaseKey: supaKeyEquipo,
-                    bucket: bucketEquipo,
+                localStorage.setItem('ycd_licencia_validada', 'true');
+                localStorage.setItem('ycd_club_id', clubId);
+                localStorage.setItem('ycd_club_nombre', clubNombre);
+                localStorage.setItem('ycd_deporte', deporteClub);
+                localStorage.setItem('ycd_supa_config', JSON.stringify({
+                    supabaseUrl: supaUrlClub,
+                    supabaseKey: supaKeyClub,
+                    bucket: bucketClub,
                     clubId: clubId,
                     clubNombre: clubNombre,
-                    deporte: deporteEquipo
+                    deporte: deporteClub
                 }));
 
-                mostrarPantallaExito(clubNombre, clubId, deporteEquipo);
+                mostrarPantallaExito(clubNombre, clubId, deporteClub);
             } catch (err) {
                 console.error("Error de activación:", err);
                 statusEl.className = "text-xs font-bold text-red-600";
