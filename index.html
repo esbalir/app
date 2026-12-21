@@ -54,10 +54,13 @@
                 guiaIos.classList.remove('hidden');
             }
 
+            const params = new URLSearchParams(window.location.search);
+            const forzarActivacion = params.get('activar') === '1';
+
             const validada = localStorage.getItem('ycd_licencia_validada');
             const clubId = localStorage.getItem('ycd_club_id');
 
-            if (validada === 'true' && clubId) {
+            if (!forzarActivacion && validada === 'true' && clubId) {
                 window.location.replace('index_menu.html');
             }
         });
@@ -148,6 +151,16 @@
             return 'fa-trophy';
         }
 
+        function decodificarToken(rawToken) {
+            const cleanToken = rawToken.replace(/\s+/g, '');
+            try {
+                const decodedJson = decodeURIComponent(escape(atob(cleanToken)));
+                return JSON.parse(decodedJson);
+            } catch {
+                throw new Error("El código de licencia no tiene un formato válido.");
+            }
+        }
+
         document.getElementById('btnPegarPortapapeles').addEventListener('click', async () => {
             const statusEl = document.getElementById('statusMsg');
             try {
@@ -216,9 +229,7 @@
             statusEl.textContent = "Verificando licencia del club...";
 
             try {
-                const decodedJson = decodeURIComponent(escape(atob(rawToken)));
-                const tokenData = JSON.parse(decodedJson);
-
+                const tokenData = decodificarToken(rawToken);
                 const clubId = (tokenData.clubId || '').trim().toUpperCase();
                 if (!clubId) throw new Error("Código de licencia inválido.");
 
@@ -244,17 +255,17 @@
                 }
 
                 if (!equipos.includes(hwID)) {
+                    const nuevosEquipos = Array.from(new Set([...equipos, hwID]));
                     const { error: updError } = await supaLicencias
                         .from('licencias')
                         .update({
-                            equipos: [...equipos, hwID],
+                            equipos: nuevosEquipos,
                             updated_at: new Date().toISOString()
                         })
                         .eq('id', clubId);
                     if (updError) throw updError;
                 }
 
-                // Credenciales del proyecto Supabase propio del club
                 const supaUrlClub = lic.supabase_url || tokenData.supabaseUrl;
                 const supaKeyClub = lic.supabase_key || tokenData.supabaseKey;
                 const bucketClub = lic.bucket || tokenData.bucket || 'atletas';
