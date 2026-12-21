@@ -1,11 +1,12 @@
 {
-  "name": "Control Voley",
-  "short_name": "CtrlVoley",
-  "description": "Sistema de Gestión Deportiva Simplificada",
-  "start_url": "/",
+  "name": "You Control Deportivo",
+  "short_name": "YCD",
+  "description": "Sistema multiclub y multideporte de gestión deportiva",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f0f8ff",
-  "theme_color": "#001F3F",
+  "background_color": "#0047AB",
+  "theme_color": "#0047AB",
   "orientation": "portrait",
   "icons": [
     {
@@ -17,7 +18,8 @@
     {
       "src": "img/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
