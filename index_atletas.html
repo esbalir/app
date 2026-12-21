@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Gestión de Atletas - Esbalir</title>
+<title>YOU CONTROL DEPORTIVO | Gestión de Atletas</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --color-azul: #1E3A8A;     /* Azul corporativo del logo */
-  --color-mostaza: #D97706; /* Mostaza corporativo del logo */
+  --color-azul: #1E3A8A;
+  --color-mostaza: #D97706;
   --bg-claro: #F9FAFB;
 }
 body {
@@ -28,18 +28,30 @@ body {
   width: 100%;
 }
 </style>
+<script>
+  (function () {
+    const validada = localStorage.getItem('ycd_licencia_validada');
+    const clubId = localStorage.getItem('ycd_club_id');
+    if (validada !== 'true' || !clubId) {
+      window.location.replace('index.html');
+    }
+  })();
+</script>
 </head>
 <body oncontextmenu="return false">
     <div class="banner-header"></div>
     <div class="container mx-auto p-4 md:p-8">
-        <header class="mb-8 flex flex-col md:flex-row justify-between items-center border-b border-gray-200 pb-4">
+        <header class="mb-8 flex flex-col md:flex-row justify-between items-center border-b border-gray-200 pb-4 gap-3">
             <div class="flex items-center space-x-4">
                 <a href="index_menu.html" class="text-gray-500 hover:text-blue-900 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 15l-3-3m0 0l3-3m-3 3h8M3 12a9 9 0 1118 0 9 9 0 01-18 0z"/></svg>
                 </a>
-                <h1 class="text-3xl font-extrabold" style="color: var(--color-azul);">Gestión de Atletas</h1>
+                <div>
+                    <h1 id="tituloModulo" class="text-3xl font-extrabold" style="color: var(--color-azul);">Gestión de Atletas</h1>
+                    <p id="subtituloClub" class="text-xs font-bold uppercase tracking-wider text-amber-700">Cargando club...</p>
+                </div>
             </div>
-            <button onclick="logout()" class="mt-4 md:mt-0 py-2 px-4 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 shadow-sm transition">Cerrar Sesión</button>
+            <button type="button" onclick="logout()" class="mt-2 md:mt-0 py-2 px-4 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 shadow-sm transition cursor-pointer">Cerrar Sesión</button>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -50,7 +62,6 @@ body {
                     <input type="hidden" id="aId">
                     <input type="hidden" id="fotoUrlActual">
                     
-                    <!-- Campo para la Foto -->
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1">Foto del Atleta (Se comprimirá automáticamente)</label>
                         <input type="file" id="fotoAtleta" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100">
@@ -144,8 +155,8 @@ body {
                         <input type="date" id="fechaUltimoPago" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm p-2.5 border focus:ring-amber-500 focus:border-amber-500 outline-none">
                     </div>
                     <div class="flex space-x-2 pt-2">
-                        <button type="submit" id="bS" class="w-full py-2.5 px-4 text-white font-bold rounded-lg shadow transition" style="background-color: var(--color-mostaza);">Guardar Atleta</button>
-                        <button type="button" id="bC" onclick="resetForm()" class="hidden py-2.5 px-4 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition">Cancelar</button>
+                        <button type="submit" id="bS" class="w-full py-2.5 px-4 text-white font-bold rounded-lg shadow transition cursor-pointer" style="background-color: var(--color-mostaza);">Guardar Atleta</button>
+                        <button type="button" id="bC" onclick="resetForm()" class="hidden py-2.5 px-4 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300 transition cursor-pointer">Cancelar</button>
                     </div>
                 </form>
             </div>
@@ -186,20 +197,37 @@ body {
     </div>
 
 <script type="module">
-import { initializeApp as _0x1 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth as _0x2, onAuthStateChanged as _0x3, signOut as _0x4 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore as _0x5, collection as _0x6, doc as _0x7, onSnapshot as _0x8, getDoc as _0x11, addDoc as _0x12, updateDoc as _0x13, deleteDoc as _0x14 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const _0xa = i => document.getElementById(i); 
-let _tD = 'esbalir_default'; 
+const _0xa = i => document.getElementById(i);
 let _aL = [];
 
-const supabaseUrl = 'https://vzpiqhkdltgniswbbzyv.supabase.co';
-const supabaseKey = 'sb_publishable_TzsVoHmyFFxeDWgSS_PIhw_Mh78HEp5';
+// Misma base por defecto del proyecto central de licencias + soporte dinámico por licencia activada
+const DEFAULT_SUPA_URL = 'https://fudwgwxtpvmtsthptbts.supabase.co';
+const DEFAULT_SUPA_KEY = 'sb_publishable_maa8DtIhdcnW0u0G8sxU2w_-lMCOV_P';
+const DEFAULT_BUCKET = 'esbalir';
+
+let supaConfig = {};
+try {
+  const raw = localStorage.getItem('ycd_supa_config');
+  if (raw) supaConfig = JSON.parse(raw);
+} catch (e) {
+  console.warn('No se pudo leer ycd_supa_config:', e);
+}
+
+const clubId = (localStorage.getItem('ycd_club_id') || supaConfig.clubId || 'CLUB-ESBALIR').trim();
+const clubNombre = (localStorage.getItem('ycd_club_nombre') || supaConfig.clubNombre || clubId).trim();
+const deporte = (localStorage.getItem('ycd_deporte') || supaConfig.deporte || 'Deporte').trim();
+
+const supabaseUrl = (supaConfig.supabaseUrl || DEFAULT_SUPA_URL).trim();
+const supabaseKey = (supaConfig.supabaseKey || DEFAULT_SUPA_KEY).trim();
+const bucketName = (supaConfig.bucket || DEFAULT_BUCKET).trim();
+
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Función para comprimir y recortar la imagen en cuadrado antes de subir
+const subEl = _0xa('subtituloClub');
+if (subEl) subEl.textContent = `${clubNombre} · ${deporte.toUpperCase()} · Bucket: ${bucketName}`;
+
 async function comprimirYRecortarImagen(file, size = 400, quality = 0.75) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -209,13 +237,9 @@ async function comprimirYRecortarImagen(file, size = 400, quality = 0.75) {
       img.src = event.target.result;
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const width = img.width;
-        const height = img.height;
-
-        // Recorte cuadrado centrado
-        const minDim = Math.min(width, height);
-        const startX = (width - minDim) / 2;
-        const startY = (height - minDim) / 2;
+        const minDim = Math.min(img.width, img.height);
+        const startX = (img.width - minDim) / 2;
+        const startY = (img.height - minDim) / 2;
 
         canvas.width = size;
         canvas.height = size;
@@ -228,190 +252,195 @@ async function comprimirYRecortarImagen(file, size = 400, quality = 0.75) {
             reject(new Error('Error al comprimir la imagen'));
             return;
           }
-          const compressedFile = new File([blob], `${Date.now()}_atleta.jpg`, {
+          resolve(new File([blob], `${Date.now()}_atleta.jpg`, {
             type: 'image/jpeg',
             lastModified: Date.now()
-          });
-          resolve(compressedFile);
+          }));
         }, 'image/jpeg', quality);
       };
-      img.onerror = (error) => reject(error);
+      img.onerror = reject;
     };
-    reader.onerror = (error) => reject(error);
+    reader.onerror = reject;
   });
 }
 
-const _0xc = () => {
-  const app = _0x1({
-    apiKey: "AIzaSyBXtzQIu0q2TrfmasOtlahQHH8IxRXt8Xg",
-    authDomain: "esbalir-bc3ee.firebaseapp.com",
-    projectId: "esbalir-bc3ee",
-    storageBucket: "esbalir-bc3ee.firebasestorage.app",
-    messagingSenderId: "679569110180",
-    appId: "1:679569110180:web:9a27856b62acd717406231"
-  });
-  const auth = _0x2(app), db = _0x5(app);
+async function cargarAtletas() {
+  const tb = _0xa('nTB');
+  try {
+    const { data, error } = await supabase
+      .from('atletas')
+      .select('*')
+      .eq('club_id', clubId)
+      .order('created_at', { ascending: false });
 
-  _0x3(auth, async (u) => {
-    if (u) {
-      try {
-        const d = await _0x11(_0x7(db, 'users', u.uid));
-        if (d.exists() && d.data().teamId) {
-          _tD = d.data().teamId;
-        }
+    if (error) throw error;
+    _aL = data || [];
+    filterNomina();
+  } catch (err) {
+    console.error('Error al cargar atletas:', err);
+    if (tb) {
+      tb.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-rose-600 font-semibold">Error al cargar nómina: ${err.message}</td></tr>`;
+    }
+  }
+}
 
-        _0x8(_0x6(db, 'club_athletes'), (sn) => {
-          _aL = [];
-          sn.forEach(x => {
-            const data = x.data();
-            _aL.push({ id: x.id, ...data });
-          });
-          filterNomina();
-        });
-      } catch (e) {
-        console.error("Error al cargar datos del usuario:", e);
-      }
+_0xa('aForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = _0xa('bS');
+  const textoOriginal = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+
+  const id = _0xa('aId').value;
+  const cedula = _0xa('cedulaIdentidad').value.trim();
+  const archivo = _0xa('fotoAtleta').files[0];
+  const sedeAtleta = _0xa('sede').value;
+  let urlFoto = _0xa('fotoUrlActual').value;
+
+  try {
+    if (archivo) {
+      const archivoOptimizado = await comprimirYRecortarImagen(archivo, 400, 0.75);
+      const sedeLimpia = (sedeAtleta || 'general').toLowerCase().replace(/[^a-z0-9]/g, '_');
+      const fileName = `${clubId.toLowerCase()}/${sedeLimpia}/${cedula}_${Date.now()}.jpg`;
+
+      const { error: uploadError } = await supabase.storage
+        .from(bucketName)
+        .upload(fileName, archivoOptimizado, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicURLData } = supabase.storage
+        .from(bucketName)
+        .getPublicUrl(fileName);
+
+      urlFoto = publicURLData.publicUrl;
+    }
+
+    const payload = {
+      club_id: clubId,
+      nombre: _0xa('nombre').value.trim(),
+      apellido: _0xa('apellido').value.trim(),
+      cedula_identidad: cedula,
+      telefono: _0xa('telefono').value.trim(),
+      fecha_nacimiento: _0xa('fechaNacimiento').value || null,
+      sede: sedeAtleta,
+      categoria: _0xa('categoria').value,
+      nro_camiseta: _0xa('nroCamiseta').value.trim(),
+      peso: _0xa('peso').value ? parseFloat(_0xa('peso').value) : 0,
+      talla: _0xa('talla').value ? parseFloat(_0xa('talla').value) : 0,
+      nombre_representante: _0xa('nombreRepresentante').value.trim(),
+      cedula_representante: _0xa('cedulaRepresentante').value.trim(),
+      telefono_representante: _0xa('telefonoRepresentante').value.trim(),
+      frecuencia_pago: _0xa('frecuenciaPago').value,
+      monto_pago: _0xa('montoPago').value ? parseFloat(_0xa('montoPago').value) : 0,
+      fecha_ultimo_pago: _0xa('fechaUltimoPago').value || null,
+      foto_url: urlFoto
+    };
+
+    if (id) {
+      const { error } = await supabase.from('atletas').update(payload).eq('id', id);
+      if (error) throw error;
     } else {
-      location.href = 'index.html';
+      const { error } = await supabase.from('atletas').insert([payload]);
+      if (error) throw error;
     }
-  });
 
-  _0xa('aForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const id = _0xa('aId').value;
-    const cedula = _0xa('cedulaIdentidad').value.trim();
-    const inputArchivo = _0xa('fotoAtleta');
-    const archivo = inputArchivo.files[0];
-    const sedeAtleta = _0xa('sede').value;
-    
-    let urlFoto = _0xa('fotoUrlActual').value;
+    resetForm();
+    await cargarAtletas();
+    alert('Atleta guardado en Supabase correctamente.');
+  } catch (err) {
+    console.error('Error al guardar:', err);
+    alert('Error al guardar el atleta: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = textoOriginal;
+  }
+});
 
-    try {
-      if (archivo) {
-        // Comprimir y recortar la imagen antes de subirla
-        const archivoOptimizado = await comprimirYRecortarImagen(archivo, 400, 0.75);
-        
-        // Organizar en carpeta por sede dentro del bucket para mayor orden
-        const sedeLimpia = (sedeAtleta || 'general').toLowerCase().replace(/[^a-z0-9]/g, '_');
-        const fileName = `${sedeLimpia}/${cedula}_${Date.now()}.jpg`;
-
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from('atletasesbalir1')
-          .upload(fileName, archivoOptimizado, { upsert: true });
-
-        if (uploadError) throw uploadError;
-
-        const { data: publicURLData } = supabase.storage
-          .from('atletasesbalir1')
-          .getPublicUrl(fileName);
-
-        urlFoto = publicURLData.publicUrl;
-      }
-
-      const data = {
-        clubId: _tD,
-        nombre: _0xa('nombre').value.trim(),
-        apellido: _0xa('apellido').value.trim(),
-        cedulaIdentidad: cedula,
-        telefono: _0xa('telefono').value.trim(),
-        fechaNacimiento: _0xa('fechaNacimiento').value,
-        sede: sedeAtleta,
-        categoria: _0xa('categoria').value,
-        nroCamiseta: _0xa('nroCamiseta').value.trim(),
-        peso: _0xa('peso').value ? parseFloat(_0xa('peso').value) : 0,
-        talla: _0xa('talla').value ? parseFloat(_0xa('talla').value) : 0,
-        nombreRepresentante: _0xa('nombreRepresentante').value.trim(),
-        cedulaRepresentante: _0xa('cedulaRepresentante').value.trim(),
-        telefonoRepresentante: _0xa('telefonoRepresentante').value.trim(),
-        frecuenciaPago: _0xa('frecuenciaPago').value,
-        montoPago: _0xa('montoPago').value ? parseFloat(_0xa('montoPago').value) : 0,
-        fechaUltimoPago: _0xa('fechaUltimoPago').value,
-        fotoUrl: urlFoto
-      };
-
-      if (id) {
-        await _0x13(_0x7(db, 'club_athletes', id), data);
-      } else {
-        await _0x12(_0x6(db, 'club_athletes'), data);
-      }
-      resetForm();
-    } catch (err) {
-      console.error("Error al guardar:", err);
-      alert('Error al guardar el atleta: ' + err.message);
-    }
-  });
-
-  window.logout = async () => { await _0x4(auth); localStorage.removeItem('currentClub'); location.href = 'index.html'; };
+window.logout = () => {
+  localStorage.removeItem('ycd_licencia_validada');
+  localStorage.removeItem('ycd_club_id');
+  localStorage.removeItem('ycd_club_nombre');
+  localStorage.removeItem('ycd_deporte');
+  localStorage.removeItem('ycd_supa_config');
+  location.replace('index.html');
 };
 
 function renderTable(arr) {
-  const tb = _0xa('nTB'); tb.innerHTML = '';
-  if (!arr.length) { tb.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-gray-400 italic">No hay atletas registrados.</td></tr>'; return; }
+  const tb = _0xa('nTB');
+  tb.innerHTML = '';
+  if (!arr.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-gray-400 italic">No hay atletas registrados.</td></tr>';
+    return;
+  }
 
   const sortedArr = [...arr].sort((a, b) => {
-    if (!a.fechaNacimiento) return 1;
-    if (!b.fechaNacimiento) return -1;
-    return new Date(a.fechaNacimiento) - new Date(b.fechaNacimiento);
+    const fa = a.fecha_nacimiento || '';
+    const fb = b.fecha_nacimiento || '';
+    if (!fa) return 1;
+    if (!fb) return -1;
+    return new Date(fa) - new Date(fb);
   });
 
   sortedArr.forEach(k => {
     const tr = document.createElement('tr');
-    const avatar = k.fotoUrl 
-      ? `<img src="${k.fotoUrl}" class="w-9 h-9 rounded-full object-cover shadow-sm">` 
+    const foto = k.foto_url || '';
+    const avatar = foto
+      ? `<img src="${foto}" class="w-9 h-9 rounded-full object-cover shadow-sm">`
       : `<div class="w-9 h-9 rounded-full bg-blue-100 text-blue-800 flex items-center font-bold justify-center text-xs">${(k.nombre?.[0]||'')+(k.apellido?.[0]||'')}</div>`;
 
     tr.innerHTML = `
       <td class="px-4 py-3 flex items-center space-x-3">
         ${avatar}
-        <div>
-          <div class="font-bold" style="color: var(--color-azul);">${k.nombre || ''} ${k.apellido || ''}</div>
-        </div>
+        <div class="font-bold" style="color: var(--color-azul);">${k.nombre || ''} ${k.apellido || ''}</div>
       </td>
       <td class="px-4 py-3 text-gray-600 font-semibold">${k.sede || 'N/A'}</td>
-      <td class="px-4 py-3 text-gray-600">${k.cedulaIdentidad || 'N/A'}</td>
+      <td class="px-4 py-3 text-gray-600">${k.cedula_identidad || 'N/A'}</td>
       <td class="px-4 py-3 text-gray-600"><span class="px-2 py-0.5 bg-blue-50 text-blue-800 rounded font-bold text-xs">${k.categoria || 'N/A'}</span></td>
-      <td class="px-4 py-3 text-gray-600">${k.nombreRepresentante || 'N/A'}</td>
+      <td class="px-4 py-3 text-gray-600">${k.nombre_representante || 'N/A'}</td>
       <td class="px-4 py-3 text-center space-x-2">
-        <button onclick="editAtleta('${k.id}')" class="font-semibold text-xs px-2.5 py-1 rounded transition" style="background-color: #FEF3C7; color: #92400E;">Editar</button>
-        <button onclick="deleteAtleta('${k.id}')" class="text-red-600 hover:text-red-900 font-semibold text-xs bg-red-50 px-2.5 py-1 rounded transition">Eliminar</button>
+        <button type="button" onclick="editAtleta('${k.id}')" class="font-semibold text-xs px-2.5 py-1 rounded transition cursor-pointer" style="background-color: #FEF3C7; color: #92400E;">Editar</button>
+        <button type="button" onclick="deleteAtleta('${k.id}')" class="text-red-600 hover:text-red-900 font-semibold text-xs bg-red-50 px-2.5 py-1 rounded transition cursor-pointer">Eliminar</button>
       </td>`;
     tb.appendChild(tr);
   });
 }
 
 window.filterNomina = () => {
-  const t = _0xa('sAt').value.toLowerCase();
+  const t = _0xa('sAt').value.toLowerCase().trim();
   const sedeFiltro = _0xa('filtroSede').value;
-  
+
   const f = _aL.filter(x => {
     const coincideSede = (sedeFiltro === 'todos' || x.sede === sedeFiltro);
-    const coincideTexto = (x.nombre + ' ' + x.apellido).toLowerCase().includes(t) || (x.cedulaIdentidad && x.cedulaIdentidad.toString().includes(t)) || (x.nombreRepresentante && x.nombreRepresentante.toLowerCase().includes(t));
-    return coincideSede && coincideTexto;
+    const nombreCompleto = `${x.nombre || ''} ${x.apellido || ''}`.toLowerCase();
+    const cedula = (x.cedula_identidad || '').toString().toLowerCase();
+    const rep = (x.nombre_representante || '').toLowerCase();
+    return coincideSede && (nombreCompleto.includes(t) || cedula.includes(t) || rep.includes(t));
   });
   renderTable(f);
 };
 
 window.editAtleta = (id) => {
-  const k = _aL.find(x => x.id === id);
+  const k = _aL.find(x => String(x.id) === String(id));
   if (!k) return;
   _0xa('aId').value = k.id;
   _0xa('nombre').value = k.nombre || '';
   _0xa('apellido').value = k.apellido || '';
-  _0xa('cedulaIdentidad').value = k.cedulaIdentidad || '';
+  _0xa('cedulaIdentidad').value = k.cedula_identidad || '';
   _0xa('telefono').value = k.telefono || '';
-  _0xa('fechaNacimiento').value = k.fechaNacimiento || '';
+  _0xa('fechaNacimiento').value = k.fecha_nacimiento || '';
   _0xa('sede').value = k.sede || '';
   _0xa('categoria').value = k.categoria || '';
-  _0xa('nroCamiseta').value = k.nroCamiseta || '';
+  _0xa('nroCamiseta').value = k.nro_camiseta || '';
   _0xa('peso').value = k.peso || '';
   _0xa('talla').value = k.talla || '';
-  _0xa('nombreRepresentante').value = k.nombreRepresentante || '';
-  _0xa('cedulaRepresentante').value = k.cedulaRepresentante || '';
-  _0xa('telefonoRepresentante').value = k.telefonoRepresentante || '';
-  _0xa('frecuenciaPago').value = k.frecuenciaPago || 'mensual';
-  _0xa('montoPago').value = k.montoPago || '';
-  _0xa('fechaUltimoPago').value = k.fechaUltimoPago || '';
-  _0xa('fotoUrlActual').value = k.fotoUrl || '';
+  _0xa('nombreRepresentante').value = k.nombre_representante || '';
+  _0xa('cedulaRepresentante').value = k.cedula_representante || '';
+  _0xa('telefonoRepresentante').value = k.telefono_representante || '';
+  _0xa('frecuenciaPago').value = k.frecuencia_pago || 'mensual';
+  _0xa('montoPago').value = k.monto_pago || '';
+  _0xa('fechaUltimoPago').value = k.fecha_ultimo_pago || '';
+  _0xa('fotoUrlActual').value = k.foto_url || '';
   _0xa('fT').innerText = 'Editar Atleta';
   _0xa('bS').innerText = 'Actualizar Atleta';
   _0xa('bC').classList.remove('hidden');
@@ -419,19 +448,14 @@ window.editAtleta = (id) => {
 };
 
 window.deleteAtleta = async (id) => {
-  if (confirm('¿Seguro que deseas eliminar este atleta?')) {
-    try {
-      // Importa getApp de firebase-app si no lo tienes, o usa la instancia global si prefieres.
-      // O de forma más directa, usa getFirestore() apuntando a la app ya creada:
-      const { getApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
-      const app = getApp(); // Obtiene la instancia activa de Firebase sin duplicarla
-      const db = _0x5(app);
-      
-      await _0x14(_0x7(db, 'club_athletes', id));
-    } catch (e) { 
-      console.error(e); 
-      alert('Error al eliminar: ' + e.message); 
-    }
+  if (!confirm('¿Seguro que deseas eliminar este atleta?')) return;
+  try {
+    const { error } = await supabase.from('atletas').delete().eq('id', id);
+    if (error) throw error;
+    await cargarAtletas();
+  } catch (e) {
+    console.error(e);
+    alert('Error al eliminar: ' + e.message);
   }
 };
 
@@ -444,7 +468,7 @@ window.resetForm = () => {
   _0xa('bC').classList.add('hidden');
 };
 
-_0xc();
+cargarAtletas();
 </script>
 </body>
 </html>
