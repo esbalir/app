@@ -34,10 +34,31 @@ body {
 </style>
 <script>
   (function () {
+    const limpiarYRedirigir = () => {
+      localStorage.removeItem('ycd_licencia_validada');
+      localStorage.removeItem('ycd_club_id');
+      localStorage.removeItem('ycd_club_nombre');
+      localStorage.removeItem('ycd_deporte');
+      localStorage.removeItem('ycd_supa_config');
+      window.location.replace('index.html');
+    };
+
     const validada = localStorage.getItem('ycd_licencia_validada');
     const clubId = localStorage.getItem('ycd_club_id');
-    if (validada !== 'true' || !clubId) {
-      window.location.replace('index.html');
+    const rawConfig = localStorage.getItem('ycd_supa_config');
+
+    if (validada !== 'true' || !clubId || !rawConfig) {
+      limpiarYRedirigir();
+      return;
+    }
+
+    try {
+      const cfg = JSON.parse(rawConfig);
+      if (!cfg || !cfg.supabaseUrl || !cfg.supabaseKey) {
+        limpiarYRedirigir();
+      }
+    } catch {
+      limpiarYRedirigir();
     }
   })();
 </script>
