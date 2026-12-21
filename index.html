@@ -47,13 +47,6 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            const esIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
-            const guiaIos = document.getElementById('guiaIosSafari');
-
-            if (esIos && !esPWAInstalada() && guiaIos) {
-                guiaIos.classList.remove('hidden');
-            }
-
             const params = new URLSearchParams(window.location.search);
             const forzarActivacion = params.get('activar') === '1';
 
@@ -76,44 +69,32 @@
 
     <div id="cardActivacion" class="bg-white p-7 sm:p-8 rounded-3xl shadow-2xl border border-white/20 w-full max-w-md text-center space-y-5">
         <div class="w-16 h-16 rounded-2xl bg-amber-100 text-ycd-mostaza flex items-center justify-center mx-auto text-2xl shadow-inner">
-            <i class="fas fa-shield-halved"></i>
+            <i class="fas fa-key"></i>
         </div>
 
         <div>
             <h1 class="text-xl font-black text-ycd-oscuro uppercase tracking-tight">YOU CONTROL DEPORTIVO</h1>
-            <p class="text-xs font-bold text-ycd-mostaza uppercase tracking-widest mt-1">Activación de Licencia por Club</p>
-        </div>
-
-        <div id="guiaIosSafari" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-left space-y-2 text-xs text-amber-900">
-            <div class="flex items-center gap-2 font-black text-amber-800 uppercase text-[11px] tracking-wider">
-                <i class="fab fa-apple text-sm"></i> Instalación en iPhone / iPad
-            </div>
-            <p class="leading-relaxed">Para instalar la app desde Safari:</p>
-            <ol class="list-decimal list-inside space-y-1 font-semibold text-[11px] text-amber-800">
-                <li>Toca <strong class="text-slate-900">Compartir</strong>.</li>
-                <li>Selecciona <strong class="text-slate-900">"Añadir a la pantalla de inicio"</strong>.</li>
-                <li>Abre el acceso directo desde tu pantalla principal.</li>
-            </ol>
+            <p class="text-xs font-bold text-ycd-mostaza uppercase tracking-widest mt-1">Paso 1 · Validar Licencia del Club</p>
         </div>
 
         <div class="text-left space-y-2">
-            <div class="flex justify-between items-center">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Pega tu código de licencia:</label>
-                <button type="button" id="btnPegarPortapapeles" class="text-[11px] font-bold text-ycd-azul hover:underline flex items-center gap-1 cursor-pointer">
-                    <i class="fas fa-paste"></i> Pegar automático
+            <div class="flex justify-between items-center gap-2">
+                <label for="tokenInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">Código de licencia:</label>
+                <button type="button" id="btnPegarLicencia" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-ycd-azul text-[11px] font-extrabold flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fas fa-paste"></i> Pegar licencia
                 </button>
             </div>
-            <textarea id="tokenInput" placeholder="Pega el serial de tu club aquí..." class="w-full h-28 p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 outline-none focus:ring-2 focus:ring-amber-500 resize-none"></textarea>
+            <textarea id="tokenInput" placeholder="Pega aquí el serial de tu club..." class="w-full h-28 p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-700 outline-none focus:ring-2 focus:ring-amber-500 resize-none"></textarea>
         </div>
 
-        <button id="btnActivarEInstalar" type="button" class="w-full py-3.5 px-4 bg-ycd-mostaza hover:bg-amber-600 text-white font-black rounded-xl shadow-lg transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
-            <i class="fas fa-download text-sm"></i> Activar Licencia e Instalar
+        <button id="btnValidarLicencia" type="button" class="w-full py-3.5 px-4 bg-ycd-mostaza hover:bg-amber-600 text-white font-black rounded-xl shadow-lg transition text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fas fa-shield-check text-sm"></i> Validar Licencia
         </button>
 
         <div id="statusMsg" class="text-xs font-bold text-slate-500 min-h-[1rem]"></div>
 
         <div class="pt-2 border-t border-slate-100 text-center">
-            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">You Control Deportivo · Sistema Multiclub</span>
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Primero licencia · Luego instalación</span>
         </div>
     </div>
 
@@ -152,52 +133,77 @@
         }
 
         function decodificarToken(rawToken) {
-            const cleanToken = rawToken.replace(/\s+/g, '');
+            const cleanToken = rawToken
+                .replace(/\s+/g, '')
+                .replace(/-/g, '+')
+                .replace(/_/g, '/');
+            const padded = cleanToken.padEnd(cleanToken.length + ((4 - (cleanToken.length % 4)) % 4), '=');
             try {
-                const decodedJson = decodeURIComponent(escape(atob(cleanToken)));
+                const decodedJson = decodeURIComponent(escape(atob(padded)));
                 return JSON.parse(decodedJson);
             } catch {
                 throw new Error("El código de licencia no tiene un formato válido.");
             }
         }
 
-        document.getElementById('btnPegarPortapapeles').addEventListener('click', async () => {
+        document.getElementById('btnPegarLicencia').addEventListener('click', async () => {
             const statusEl = document.getElementById('statusMsg');
+            const input = document.getElementById('tokenInput');
             try {
                 const texto = await navigator.clipboard.readText();
-                if (texto) {
-                    document.getElementById('tokenInput').value = texto.trim();
-                    statusEl.className = "text-xs font-bold text-emerald-600";
-                    statusEl.textContent = "Código pegado.";
+                if (!texto || !texto.trim()) {
+                    statusEl.className = "text-xs font-bold text-amber-600";
+                    statusEl.textContent = "El portapapeles está vacío.";
+                    return;
                 }
+                input.value = texto.trim();
+                input.focus();
+                statusEl.className = "text-xs font-bold text-emerald-600";
+                statusEl.textContent = "Licencia pegada. Ahora pulsa Validar Licencia.";
             } catch {
+                input.focus();
                 statusEl.className = "text-xs font-bold text-amber-600";
-                statusEl.textContent = "Pega el código manualmente en el recuadro.";
+                statusEl.textContent = "No se pudo leer el portapapeles; pega con Ctrl+V o mantener presionado.";
             }
         });
 
-        function mostrarPantallaExito(clubNombre, clubId, deporte) {
+        function mostrarPantallaInstalacion(clubNombre, clubId, deporte) {
             const icono = obtenerIconoDeporte(deporte);
             const etiquetaDeporte = deporte ? deporte.toUpperCase() : 'DEPORTE REGISTRADO';
+            const esIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+            const yaInstalada = esPWAInstalada();
+
+            const bloqueIos = (esIos && !yaInstalada) ? `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-left space-y-1.5 text-xs text-amber-900">
+                    <div class="font-black text-amber-800 uppercase text-[11px] tracking-wider flex items-center gap-1.5">
+                        <i class="fab fa-apple"></i> Instalar en iPhone / iPad
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1 font-semibold text-[11px]">
+                        <li>Toca <strong>Compartir</strong> en Safari.</li>
+                        <li>Elige <strong>"Añadir a la pantalla de inicio"</strong>.</li>
+                    </ol>
+                </div>
+            ` : '';
 
             document.getElementById('cardActivacion').innerHTML = `
                 <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-black">
                     <i class="fas fa-check"></i>
                 </div>
                 <div class="space-y-2">
-                    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">You Control Deportivo</p>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-emerald-600">Paso 2 · Licencia Verificada</p>
                     <h2 class="text-xl font-black text-ycd-oscuro uppercase">${clubNombre || clubId}</h2>
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-xs font-black uppercase tracking-wider">
                         <i class="fas ${icono}"></i> ${etiquetaDeporte}
                     </div>
                 </div>
                 <p class="text-xs text-slate-600 leading-relaxed">
-                    Club activado correctamente. Instala la aplicación en tu dispositivo o ingresa al panel principal.
+                    Tu licencia es válida. Instala la aplicación en tu dispositivo o continúa directo al menú.
                 </p>
+                ${bloqueIos}
                 <button id="btnInstalarApp" type="button" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow-lg transition text-xs uppercase tracking-wider cursor-pointer">
-                    <i class="fas fa-download mr-1"></i> Instalar Aplicación
+                    <i class="fas fa-download mr-1"></i> ${yaInstalada ? 'App ya instalada · Continuar' : 'Instalar Aplicación'}
                 </button>
-                <button onclick="window.location.replace('index_menu.html')" type="button" class="w-full py-3 px-4 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded-xl transition text-xs uppercase tracking-wider cursor-pointer">
+                <button id="btnEntrarMenu" type="button" class="w-full py-3 px-4 bg-slate-700 hover:bg-slate-800 text-white font-bold rounded-xl transition text-xs uppercase tracking-wider cursor-pointer">
                     Entrar al Menú
                 </button>
             `;
@@ -210,23 +216,27 @@
                 }
                 window.location.replace('index_menu.html');
             });
+
+            document.getElementById('btnEntrarMenu').addEventListener('click', () => {
+                window.location.replace('index_menu.html');
+            });
         }
 
-        document.getElementById('btnActivarEInstalar').addEventListener('click', async () => {
+        document.getElementById('btnValidarLicencia').addEventListener('click', async () => {
             const rawToken = document.getElementById('tokenInput').value.trim();
             const statusEl = document.getElementById('statusMsg');
-            const btn = document.getElementById('btnActivarEInstalar');
+            const btn = document.getElementById('btnValidarLicencia');
 
             if (!rawToken) {
                 statusEl.className = "text-xs font-bold text-red-600";
-                statusEl.textContent = "Pega el código de licencia primero.";
+                statusEl.textContent = "Primero pega o escribe el código de licencia.";
                 return;
             }
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validando...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validando licencia...';
             statusEl.className = "text-xs font-bold text-slate-500";
-            statusEl.textContent = "Verificando licencia del club...";
+            statusEl.textContent = "Verificando licencia en el servidor...";
 
             try {
                 const tokenData = decodificarToken(rawToken);
@@ -289,13 +299,13 @@
                     deporte: deporteClub
                 }));
 
-                mostrarPantallaExito(clubNombre, clubId, deporteClub);
+                mostrarPantallaInstalacion(clubNombre, clubId, deporteClub);
             } catch (err) {
                 console.error("Error de activación:", err);
                 statusEl.className = "text-xs font-bold text-red-600";
                 statusEl.textContent = err.message || "Error al validar la licencia.";
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-download text-sm"></i> Activar Licencia e Instalar';
+                btn.innerHTML = '<i class="fas fa-shield-check text-sm"></i> Validar Licencia';
             }
         });
     </script>
