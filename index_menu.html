@@ -91,16 +91,14 @@ body {
         </header>
 
         <!-- Contenido Principal con Tarjetas de Módulos -->
-        <main class="container mx-auto p-6 my-4">
-            <div class="mb-8 text-center">
+        <main class="container mx-auto p-6 my-4 space-y-8">
+            <div class="text-center">
                 <h2 class="text-2xl font-black text-white drop-shadow">Módulos del Sistema</h2>
                 <p class="text-blue-100 text-xs mt-1">Selecciona una tarjeta para acceder al módulo correspondiente.</p>
             </div>
 
             <!-- Grid de Tarjetas con bordes en amarillo oscuro -->
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                
-                <!-- Tarjeta: Atletas -->
                 <a href="index_atletas.html" class="bg-white p-6 rounded-xl shadow-lg border-2 border-amber-600/60 hover:border-amber-600 hover:shadow-2xl transition transform hover:-translate-y-1 flex flex-col justify-between group">
                     <div>
                         <div class="w-12 h-12 rounded-lg bg-amber-50 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition text-amber-700">
@@ -112,7 +110,6 @@ body {
                     <span class="mt-6 text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1 group-hover:translate-x-1 transition">Acceder &rarr;</span>
                 </a>
 
-                <!-- Tarjeta: Ficha -->
                 <a href="index_ficha.html" class="bg-white p-6 rounded-xl shadow-lg border-2 border-amber-600/60 hover:border-amber-600 hover:shadow-2xl transition transform hover:-translate-y-1 flex flex-col justify-between group">
                     <div>
                         <div class="w-12 h-12 rounded-lg bg-amber-50 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition text-amber-700">
@@ -124,11 +121,10 @@ body {
                     <span class="mt-6 text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1 group-hover:translate-x-1 transition">Acceder &rarr;</span>
                 </a>
 
-                <!-- Tarjeta: Nómina -->
                 <a href="index_nomina.html" class="bg-white p-6 rounded-xl shadow-lg border-2 border-amber-600/60 hover:border-amber-600 hover:shadow-2xl transition transform hover:-translate-y-1 flex flex-col justify-between group">
                     <div>
                         <div class="w-12 h-12 rounded-lg bg-amber-50 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition text-amber-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582 4 8 4s8-1.79 8-4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
                         </div>
                         <h3 class="text-lg font-bold text-slate-800 mb-1">Nómina</h3>
                         <p class="text-xs text-slate-500">Administración de Pagos y Solvencias.</p>
@@ -136,7 +132,6 @@ body {
                     <span class="mt-6 text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1 group-hover:translate-x-1 transition">Acceder &rarr;</span>
                 </a>
 
-                <!-- Tarjeta: Cumpleaños -->
                 <a href="index_cumple.html" class="bg-white p-6 rounded-xl shadow-lg border-2 border-amber-600/60 hover:border-amber-600 hover:shadow-2xl transition transform hover:-translate-y-1 flex flex-col justify-between group">
                     <div>
                         <div class="w-12 h-12 rounded-lg bg-amber-50 flex items-center justify-center mb-4 group-hover:bg-amber-100 transition text-amber-700">
@@ -147,8 +142,38 @@ body {
                     </div>
                     <span class="mt-6 text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1 group-hover:translate-x-1 transition">Acceder &rarr;</span>
                 </a>
-
             </div>
+
+            <!-- Control del Portal Público de Representantes -->
+            <section class="bg-white/95 backdrop-blur p-6 rounded-2xl shadow-xl border-2 border-amber-600/60 max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-[10px] font-black uppercase tracking-widest text-amber-700">Registro de Representantes</p>
+                        <div class="flex items-center gap-2.5 mt-1">
+                            <h3 class="text-lg font-black text-slate-900">Portal Público de Atletas</h3>
+                            <span id="badgePortalEstado" class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-slate-100 text-slate-600 border border-slate-200">
+                                CARGANDO
+                            </span>
+                        </div>
+                        <p id="estadoPortalTexto" class="text-xs text-slate-500 mt-1">Verificando disponibilidad en el servidor...</p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button id="btnTogglePortal" type="button" disabled
+                            class="py-2.5 px-4 rounded-xl text-xs font-black text-white bg-slate-400 transition cursor-pointer disabled:opacity-60">
+                            Cargando...
+                        </button>
+                        <button id="btnCopiarPortal" type="button"
+                            class="py-2.5 px-4 rounded-xl text-xs font-extrabold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-300 transition cursor-pointer flex items-center gap-1.5">
+                            <i class="fas fa-copy"></i> Copiar enlace
+                        </button>
+                        <a id="linkAbrirPortal" href="registro.html" target="_blank" rel="noopener"
+                            class="py-2.5 px-4 rounded-xl text-xs font-extrabold text-blue-900 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition flex items-center gap-1.5">
+                            <i class="fas fa-external-link-alt"></i> Abrir
+                        </a>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -174,6 +199,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('deporteTexto').textContent = deporte.toUpperCase();
   document.getElementById('licenciaInfo').textContent = clubId ? `Licencia: ${clubId}` : 'Licencia activa';
   document.getElementById('footerTexto').textContent = `You Control Deportivo · ${clubNombre} © 2026`;
+
+  const baseUrl = location.href.replace(/[^/]+$/, '');
+  const portalUrl = clubId
+    ? `${baseUrl}registro.html?club=${encodeURIComponent(clubId)}`
+    : `${baseUrl}registro.html`;
+  document.getElementById('linkAbrirPortal').href = portalUrl;
 });
 
 document.getElementById('btnLogout').addEventListener('click', () => {
@@ -184,6 +215,113 @@ document.getElementById('btnLogout').addEventListener('click', () => {
   localStorage.removeItem('ycd_supa_config');
   window.location.replace('index.html');
 });
+</script>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const MASTER_URL = "https://fudwgwxtpvmtsthptbts.supabase.co";
+const MASTER_KEY = "sb_publishable_maa8DtIhdcnW0u0G8sxU2w_-lMCOV_P";
+
+let cfg = {};
+try {
+  cfg = JSON.parse(localStorage.getItem("ycd_supa_config") || "{}");
+} catch {
+  cfg = {};
+}
+
+const clubId = (localStorage.getItem("ycd_club_id") || cfg.clubId || "").trim();
+const masterClient = createClient(MASTER_URL, MASTER_KEY);
+
+const badge = document.getElementById("badgePortalEstado");
+const texto = document.getElementById("estadoPortalTexto");
+const btnToggle = document.getElementById("btnTogglePortal");
+const btnCopiar = document.getElementById("btnCopiarPortal");
+
+let portalAbierto = false;
+let cargando = false;
+
+function pintarEstado(abierto) {
+  portalAbierto = abierto;
+  btnToggle.disabled = false;
+
+  if (abierto) {
+    badge.textContent = "HABILITADO";
+    badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200";
+    texto.textContent = "Los representantes pueden inscribir o actualizar atletas desde el enlace público.";
+    btnToggle.textContent = "Deshabilitar portal";
+    btnToggle.className = "py-2.5 px-4 rounded-xl text-xs font-black text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer";
+  } else {
+    badge.textContent = "DESHABILITADO";
+    badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-200";
+    texto.textContent = "El enlace público está bloqueado para nuevos registros.";
+    btnToggle.textContent = "Habilitar portal";
+    btnToggle.className = "py-2.5 px-4 rounded-xl text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 transition cursor-pointer";
+  }
+}
+
+async function cargarEstado() {
+  if (!clubId) {
+    texto.textContent = "No se encontró el ID del club en la sesión.";
+    return;
+  }
+
+  const { data, error } = await masterClient
+    .from("licencias")
+    .select("portal_abierto")
+    .eq("id", clubId)
+    .maybeSingle();
+
+  if (error) {
+    texto.textContent = "No se pudo consultar el estado: " + error.message;
+    btnToggle.textContent = "Reintentar";
+    btnToggle.disabled = false;
+    return;
+  }
+
+  pintarEstado(data?.portal_abierto !== false);
+}
+
+btnToggle.addEventListener("click", async () => {
+  if (cargando || !clubId) return;
+  cargando = true;
+  btnToggle.disabled = true;
+  btnToggle.textContent = "Guardando...";
+
+  const nuevoEstado = !portalAbierto;
+  const { data, error } = await masterClient
+    .from("licencias")
+    .update({ portal_abierto: nuevoEstado })
+    .eq("id", clubId)
+    .select("portal_abierto");
+
+  cargando = false;
+
+  if (error || !data?.length) {
+    alert("No se pudo cambiar el estado del portal: " + (error?.message || "Sin permisos o registro no encontrado."));
+    pintarEstado(portalAbierto);
+    return;
+  }
+
+  localStorage.setItem("portal_actualizado_trigger", String(Date.now()));
+  pintarEstado(Boolean(data[0].portal_abierto));
+});
+
+btnCopiar.addEventListener("click", async () => {
+  const baseUrl = location.href.replace(/[^/]+$/, "");
+  const url = clubId
+    ? `${baseUrl}registro.html?club=${encodeURIComponent(clubId)}`
+    : `${baseUrl}registro.html`;
+
+  try {
+    await navigator.clipboard.writeText(url);
+    alert("Enlace copiado:\n" + url);
+  } catch {
+    prompt("Copia el enlace:", url);
+  }
+});
+
+cargarEstado();
 </script>
 </body>
 </html>
