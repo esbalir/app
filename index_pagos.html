@@ -61,9 +61,28 @@
         </div>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Referencia / Comprobante</label>
-        <input id="referencia" type="text" placeholder="Ej: Ref 004128 / Mes Diciembre" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Correspondiente al mes de</label>
+          <select id="mesCorrespondiente" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white font-semibold outline-none">
+            <option value="ENERO">Enero</option>
+            <option value="FEBRERO">Febrero</option>
+            <option value="MARZO">Marzo</option>
+            <option value="ABRIL">Abril</option>
+            <option value="MAYO">Mayo</option>
+            <option value="JUNIO">Junio</option>
+            <option value="JULIO">Julio</option>
+            <option value="AGOSTO">Agosto</option>
+            <option value="SEPTIEMBRE">Septiembre</option>
+            <option value="OCTUBRE">Octubre</option>
+            <option value="NOVIEMBRE">Noviembre</option>
+            <option value="DICIEMBRE">Diciembre</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Referencia / Comprobante</label>
+          <input id="referencia" type="text" placeholder="Ej: 004128" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none">
+        </div>
       </div>
 
       <button id="btnGuardar" type="submit" disabled class="w-full py-3 bg-amber-600 hover:bg-amber-700 disabled:bg-slate-300 text-white font-extrabold rounded-xl text-sm uppercase tracking-wide shadow cursor-pointer transition">
@@ -97,6 +116,11 @@ const $ = id => document.getElementById(id);
 const DEFAULT_SUPA_URL = 'https://wfhvbncqsnqeqqorjjfu.supabase.co';
 const DEFAULT_SUPA_KEY = 'sb_publishable_FtJ_d-xYjqlqxmwAPfF4Cg_ccEVZhGn';
 
+const MESES = [
+  "ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO",
+  "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"
+];
+
 const params = new URLSearchParams(location.search);
 let cfg = {};
 try { cfg = JSON.parse(localStorage.getItem('ycd_supa_config') || '{}'); } catch {}
@@ -106,7 +130,9 @@ const clubNombre = (localStorage.getItem('ycd_club_nombre') || cfg.clubNombre ||
 const supabase = createClient((cfg.supabaseUrl || DEFAULT_SUPA_URL).trim(), (cfg.supabaseKey || DEFAULT_SUPA_KEY).trim());
 
 $('infoClub').textContent = `Club: ${clubNombre} (${clubId})`;
-$('fechaPago').value = new Date().toISOString().split('T')[0];
+const hoy = new Date();
+$('fechaPago').value = hoy.toISOString().split('T')[0];
+$('mesCorrespondiente').value = MESES[hoy.getMonth()];
 
 let atletaActual = null;
 let diaPagoAsignado = null;
@@ -151,7 +177,7 @@ async function buscarPorCedula(cedulaParam) {
 
 $('btnBuscar').addEventListener('click', () => buscarPorCedula());
 
-function generarLinkWhatsApp({ nombre, cedula, fechaPago, diaParaHistorial, monto, metodoPago, referencia }) {
+function generarLinkWhatsApp({ nombre, cedula, fechaPago, diaParaHistorial, monto, metodoPago, mesCorrespondiente, referencia }) {
   const texto = [
     `*REPORTE DE PAGO - ${clubNombre.toUpperCase()}*`,
     `--------------------------------`,
@@ -159,6 +185,7 @@ function generarLinkWhatsApp({ nombre, cedula, fechaPago, diaParaHistorial, mont
     `*Cédula:* ${cedula}`,
     `*Fecha de pago:* ${fechaPago}`,
     `*Día de pago fijo:* Día ${diaParaHistorial}`,
+    `*Correspondiente al mes de:* ${mesCorrespondiente}`,
     `*Monto cancelado:* $${monto.toFixed(2)}`,
     `*Método:* ${metodoPago}`,
     `*Referencia:* ${referencia || 'No indicada'}`,
@@ -180,6 +207,7 @@ $('formPago').addEventListener('submit', async (e) => {
   const fechaPago = $('fechaPago').value;
   const monto = parseFloat($('monto').value || '0');
   const metodoPago = $('metodoPago').value;
+  const mesCorrespondiente = $('mesCorrespondiente').value;
   const referencia = $('referencia').value.trim();
   const nombre = $('nombre').value.trim().toUpperCase();
   const cedula = $('cedula').value.trim();
@@ -204,6 +232,8 @@ $('formPago').addEventListener('submit', async (e) => {
     return;
   }
 
+  const referenciaFinal = referencia ? `Mes: ${mesCorrespondiente} | Ref: ${referencia}` : `Mes: ${mesCorrespondiente}`;
+
   const { error: errHist } = await supabase
     .from('pagos_atletas')
     .insert([{
@@ -215,7 +245,7 @@ $('formPago').addEventListener('submit', async (e) => {
       dia_pago_fijo: diaParaHistorial,
       monto,
       metodo_pago: metodoPago,
-      referencia
+      referencia: referenciaFinal
     }]);
 
   if (errHist) {
@@ -229,11 +259,12 @@ $('formPago').addEventListener('submit', async (e) => {
     diaParaHistorial,
     monto,
     metodoPago,
+    mesCorrespondiente,
     referencia
   });
 
   $('btnWhatsApp').href = waUrl;
-  $('txtExito').textContent = `Pago de $${monto.toFixed(2)} (${metodoPago}) registrado para ${nombre}.`;
+  $('txtExito').textContent = `Pago de $${monto.toFixed(2)} (${metodoPago}) correspondiente a ${mesCorrespondiente} registrado para ${nombre}.`;
   $('boxExito').classList.remove('hidden');
   $('btnGuardar').textContent = 'Pago Registrado';
 });
