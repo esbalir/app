@@ -114,11 +114,24 @@
         const supaLicencias = createClient(LICENCIAS_SUPA_URL, LICENCIAS_SUPA_KEY);
 
         const getHardwareID = () => {
-            let hw = localStorage.getItem('ycd_hw_id');
+            const KEY = 'ycd_hw_id';
+            let hw = localStorage.getItem(KEY);
+
+            // Respaldo por cookie si se borró localStorage
             if (!hw) {
-                hw = btoa(`${navigator.userAgent}|${navigator.language}|${screen.width}x${screen.height}|${Date.now()}`).slice(0, 48);
-                localStorage.setItem('ycd_hw_id', hw);
+                const match = document.cookie.match(/(?:^|;\s*)ycd_hw_id=([^;]+)/);
+                if (match) hw = decodeURIComponent(match[1]);
             }
+
+            // UID determinista sin Date.now() para que no cambie en el mismo equipo
+            if (!hw) {
+                const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').trim();
+                const huella = `${navigator.userAgent}|${navigator.platform || ''}|${navigator.language}|${screen.width}x${screen.height}x${screen.colorDepth}|${tz}`;
+                hw = btoa(unescape(encodeURIComponent(huella))).replace(/=+$/, '').slice(0, 48);
+            }
+
+            localStorage.setItem(KEY, hw);
+            document.cookie = `ycd_hw_id=${encodeURIComponent(hw)}; max-age=315360000; path=/; SameSite=Lax`;
             return hw;
         };
 
@@ -255,13 +268,15 @@
                 if (!lic) throw new Error("Licencia no encontrada en el servidor central.");
                 if (lic.activa === false) throw new Error("Esta licencia está desactivada.");
 
-                const equipos = Array.isArray(lic.equipos) ? lic.equipos : [];
+                const equipos = Array.isArray(lic.equipos)
+                    ? Array.from(new Set(lic.equipos.map(x => String(x || '').trim()).filter(Boolean)))
+                    : [];
                 const limiteStr = String(lic.limite_dispositivos || tokenData.limite || '3');
                 const esIlimitado = limiteStr.toLowerCase() === 'ilimitado';
                 const limiteNum = parseInt(limiteStr, 10) || 3;
 
                 if (!equipos.includes(hwID) && !esIlimitado && equipos.length >= limiteNum) {
-                    throw new Error("Límite de dispositivos alcanzado para este club.");
+                    throw new Error(`Límite de dispositivos alcanzado para este club (${equipos.length}/${limiteNum}).`);
                 }
 
                 if (!equipos.includes(hwID)) {
