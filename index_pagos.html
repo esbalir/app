@@ -7,6 +7,11 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  input[type="text"] {
+    text-transform: uppercase;
+  }
+</style>
 </head>
 <body class="bg-slate-50 min-h-screen p-4 md:p-8">
   <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-md border border-gray-200 p-6 md:p-8 space-y-6">
@@ -41,7 +46,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Día de pago fijo (asignado por el club)</label>
-          <input id="diaPagoFijo" type="text" readonly value="Se mostrará al buscar el atleta" class="w-full border border-amber-300 rounded-lg p-2.5 text-sm font-bold bg-amber-50 text-amber-900 outline-none">
+          <input id="diaPagoFijo" type="text" readonly value="SE MOSTRARÁ AL BUSCAR EL ATLETA" class="w-full border border-amber-300 rounded-lg p-2.5 text-sm font-bold bg-amber-50 text-amber-900 outline-none">
         </div>
       </div>
 
@@ -53,10 +58,10 @@
         <div>
           <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Tipo de Pago</label>
           <select id="metodoPago" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white font-semibold outline-none">
-            <option value="DOLARES">Dólares</option>
-            <option value="PAGO MOVIL">Pago Móvil</option>
-            <option value="BINANCE">Binance</option>
-            <option value="ZELLE">Zelle</option>
+            <option value="DOLARES">DÓLARES</option>
+            <option value="PAGO MOVIL">PAGO MÓVIL</option>
+            <option value="BINANCE">BINANCE</option>
+            <option value="ZELLE">ZELLE</option>
           </select>
         </div>
       </div>
@@ -65,23 +70,23 @@
         <div>
           <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Correspondiente al mes de</label>
           <select id="mesCorrespondiente" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white font-semibold outline-none">
-            <option value="ENERO">Enero</option>
-            <option value="FEBRERO">Febrero</option>
-            <option value="MARZO">Marzo</option>
-            <option value="ABRIL">Abril</option>
-            <option value="MAYO">Mayo</option>
-            <option value="JUNIO">Junio</option>
-            <option value="JULIO">Julio</option>
-            <option value="AGOSTO">Agosto</option>
-            <option value="SEPTIEMBRE">Septiembre</option>
-            <option value="OCTUBRE">Octubre</option>
-            <option value="NOVIEMBRE">Noviembre</option>
-            <option value="DICIEMBRE">Diciembre</option>
+            <option value="ENERO">ENERO</option>
+            <option value="FEBRERO">FEBRERO</option>
+            <option value="MARZO">MARZO</option>
+            <option value="ABRIL">ABRIL</option>
+            <option value="MAYO">MAYO</option>
+            <option value="JUNIO">JUNIO</option>
+            <option value="JULIO">JULIO</option>
+            <option value="AGOSTO">AGOSTO</option>
+            <option value="SEPTIEMBRE">SEPTIEMBRE</option>
+            <option value="OCTUBRE">OCTUBRE</option>
+            <option value="NOVIEMBRE">NOVIEMBRE</option>
+            <option value="DICIEMBRE">DICIEMBRE</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Referencia / Comprobante</label>
-          <input id="referencia" type="text" placeholder="Ej: 004128" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none">
+          <input id="referencia" type="text" oninput="this.value=this.value.toUpperCase()" placeholder="EJ: 004128" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm uppercase outline-none">
         </div>
       </div>
 
@@ -94,10 +99,10 @@
     <div id="boxExito" class="hidden p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-3">
       <div class="text-sm font-semibold">
         <i class="fas fa-check-circle text-emerald-600 mr-1"></i>
-        <span id="txtExito">Pago registrado correctamente.</span>
+        <span id="txtExito">PAGO REGISTRADO CORRECTAMENTE.</span>
       </div>
-      <p class="text-xs text-emerald-800">
-        Pulsa el botón para enviar los datos al WhatsApp administrativo (0424-5097128) y completar la verificación:
+      <p id="txtDestinoWa" class="text-xs text-emerald-800">
+        Pulsa el botón para enviar los datos al WhatsApp administrativo y completar la verificación:
       </p>
       <a id="btnWhatsApp" href="#" target="_blank" rel="noopener"
          class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-sm uppercase tracking-wide shadow flex items-center justify-center gap-2 transition">
@@ -109,9 +114,21 @@
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-const WHATSAPP_ADMIN = "584245097128";
+// 👉 NÚMEROS DE WHATSAPP POR SEDE (reemplaza El Sisal y ESVOLIR cuando los tengas)
+const WHATSAPP_POR_SEDE = {
+  "Piedras Blancas": "584245097128",
+  "El Sisal": "584245097128",
+  "ESVOLIR": "584245097128",
+  "DEFAULT": "584245097128"
+};
+
+function obtenerWhatsAppPorSede(sede) {
+  return WHATSAPP_POR_SEDE[sede] || WHATSAPP_POR_SEDE["DEFAULT"];
+}
 
 const $ = id => document.getElementById(id);
+const upper = v => String(v || '').trim().toUpperCase();
+
 const DEFAULT_SUPA_URL = 'https://wfhvbncqsnqeqqorjjfu.supabase.co';
 const DEFAULT_SUPA_KEY = 'sb_publishable_FtJ_d-xYjqlqxmwAPfF4Cg_ccEVZhGn';
 
@@ -125,7 +142,7 @@ let cfg = {};
 try { cfg = JSON.parse(localStorage.getItem('ycd_supa_config') || '{}'); } catch {}
 
 const clubId = (params.get('club') || localStorage.getItem('ycd_club_id') || cfg.clubId || 'YCDEP-ESBALIR').trim();
-const clubNombre = (localStorage.getItem('ycd_club_nombre') || cfg.clubNombre || clubId).trim();
+const clubNombre = upper(localStorage.getItem('ycd_club_nombre') || cfg.clubNombre || clubId);
 const supabase = createClient((cfg.supabaseUrl || DEFAULT_SUPA_URL).trim(), (cfg.supabaseKey || DEFAULT_SUPA_KEY).trim());
 
 $('infoClub').textContent = `Club: ${clubNombre} (${clubId})`;
@@ -137,7 +154,7 @@ let atletaActual = null;
 let diaPagoAsignado = null;
 
 async function buscarPorCedula(cedulaParam) {
-  const cedula = (cedulaParam ?? $('cedula').value).trim();
+  const cedula = upper(cedulaParam ?? $('cedula').value);
   if (!cedula) return;
 
   $('btnGuardar').disabled = true;
@@ -152,7 +169,7 @@ async function buscarPorCedula(cedulaParam) {
     atletaActual = null;
     diaPagoAsignado = null;
     $('nombre').value = '';
-    $('diaPagoFijo').value = 'No encontrado';
+    $('diaPagoFijo').value = 'NO ENCONTRADO';
     $('msgAtleta').textContent = 'Atleta no encontrado en este club. Verifica la cédula.';
     $('msgAtleta').className = 'text-xs font-bold text-red-600';
     return;
@@ -161,15 +178,15 @@ async function buscarPorCedula(cedulaParam) {
   atletaActual = data;
   diaPagoAsignado = data.dia_pago ? Number(data.dia_pago) : null;
 
-  $('cedula').value = data.cedula_identidad || cedula;
-  $('nombre').value = `${data.nombre || ''} ${data.apellido || ''}`.trim().toUpperCase();
+  $('cedula').value = upper(data.cedula_identidad || cedula);
+  $('nombre').value = upper(`${data.nombre || ''} ${data.apellido || ''}`);
   if (data.monto_pago) $('monto').value = data.monto_pago;
 
   $('diaPagoFijo').value = diaPagoAsignado
-    ? `Día ${diaPagoAsignado} de cada mes`
-    : 'Pendiente por asignar por el club';
+    ? `DÍA ${diaPagoAsignado} DE CADA MES`
+    : 'PENDIENTE POR ASIGNAR POR EL CLUB';
 
-  $('msgAtleta').textContent = `Atleta encontrado · Sede: ${data.sede || 'N/A'} · Último pago: ${data.fecha_ultimo_pago || 'Sin registrar'}`;
+  $('msgAtleta').textContent = `Atleta encontrado · Sede: ${upper(data.sede || 'N/A')} · Último pago: ${data.fecha_ultimo_pago || 'Sin registrar'}`;
   $('msgAtleta').className = 'text-xs font-bold text-emerald-700';
   $('btnGuardar').disabled = false;
 }
@@ -184,24 +201,25 @@ function normalizarWhatsApp(num) {
   return limpio;
 }
 
-function generarLinkWhatsApp({ nombre, cedula, fechaPago, diaParaHistorial, monto, metodoPago, mesCorrespondiente, referencia }) {
+function generarLinkWhatsApp({ nombre, cedula, sede, fechaPago, diaParaHistorial, monto, metodoPago, mesCorrespondiente, referencia }) {
   const texto = [
-    `*REPORTE DE PAGO - ${clubNombre.toUpperCase()}*`,
+    `*REPORTE DE PAGO - ${clubNombre}*`,
     `--------------------------------`,
-    `*Atleta:* ${nombre}`,
-    `*Cédula:* ${cedula}`,
-    `*Fecha de pago:* ${fechaPago}`,
-    `*Día de pago fijo:* Día ${diaParaHistorial}`,
-    `*Correspondiente al mes de:* ${mesCorrespondiente}`,
-    `*Monto cancelado:* $${monto.toFixed(2)}`,
-    `*Método:* ${metodoPago}`,
-    `*Referencia:* ${referencia || 'No indicada'}`,
+    `*ATLETA:* ${nombre}`,
+    `*CÉDULA:* ${cedula}`,
+    `*SEDE:* ${upper(sede || 'NO INDICADA')}`,
+    `*FECHA DE PAGO:* ${fechaPago}`,
+    `*DÍA DE PAGO FIJO:* DÍA ${diaParaHistorial}`,
+    `*CORRESPONDIENTE AL MES DE:* ${mesCorrespondiente}`,
+    `*MONTO CANCELADO:* $${monto.toFixed(2)}`,
+    `*MÉTODO:* ${metodoPago}`,
+    `*REFERENCIA:* ${referencia || 'NO INDICADA'}`,
     `--------------------------------`,
-    `Solicito verificación del pago.`
+    `SOLICITO VERIFICACIÓN DEL PAGO.`
   ].join('\n');
 
-  const numeroLimpio = normalizarWhatsApp(WHATSAPP_ADMIN);
-  return `https://wa.me/${numeroLimpio}?text=${encodeURIComponent(texto)}`;
+  const numeroSede = normalizarWhatsApp(obtenerWhatsAppPorSede(sede));
+  return `https://wa.me/${numeroSede}?text=${encodeURIComponent(texto)}`;
 }
 
 $('formPago').addEventListener('submit', async (e) => {
@@ -213,15 +231,16 @@ $('formPago').addEventListener('submit', async (e) => {
 
   const fechaPago = $('fechaPago').value;
   const monto = parseFloat($('monto').value || '0');
-  const metodoPago = $('metodoPago').value;
-  const mesCorrespondiente = $('mesCorrespondiente').value;
-  const referencia = $('referencia').value.trim();
-  const nombre = $('nombre').value.trim().toUpperCase();
-  const cedula = $('cedula').value.trim();
+  const metodoPago = upper($('metodoPago').value);
+  const mesCorrespondiente = upper($('mesCorrespondiente').value);
+  const referencia = upper($('referencia').value);
+  const nombre = upper($('nombre').value);
+  const cedula = upper($('cedula').value);
+  const sede = atletaActual.sede || '';
   const diaParaHistorial = diaPagoAsignado || 5;
 
   $('btnGuardar').disabled = true;
-  $('btnGuardar').textContent = 'Registrando...';
+  $('btnGuardar').textContent = 'REGISTRANDO...';
 
   const { error: errUpdate } = await supabase
     .from('atletas')
@@ -239,7 +258,9 @@ $('formPago').addEventListener('submit', async (e) => {
     return;
   }
 
-  const referenciaFinal = referencia ? `Mes: ${mesCorrespondiente} | Ref: ${referencia}` : `Mes: ${mesCorrespondiente}`;
+  const referenciaFinal = referencia
+    ? `MES: ${mesCorrespondiente} | REF: ${referencia}`
+    : `MES: ${mesCorrespondiente}`;
 
   const { error: errHist } = await supabase
     .from('pagos_atletas')
@@ -262,6 +283,7 @@ $('formPago').addEventListener('submit', async (e) => {
   const waUrl = generarLinkWhatsApp({
     nombre,
     cedula,
+    sede,
     fechaPago,
     diaParaHistorial,
     monto,
@@ -271,9 +293,10 @@ $('formPago').addEventListener('submit', async (e) => {
   });
 
   $('btnWhatsApp').href = waUrl;
-  $('txtExito').textContent = `Pago de $${monto.toFixed(2)} (${metodoPago}) correspondiente a ${mesCorrespondiente} registrado para ${nombre}.`;
+  $('txtDestinoWa').textContent = `Se enviará al WhatsApp administrativo de la sede ${upper(sede || 'correspondiente')} para su verificación:`;
+  $('txtExito').textContent = `PAGO DE $${monto.toFixed(2)} (${metodoPago}) CORRESPONDIENTE A ${mesCorrespondiente} REGISTRADO PARA ${nombre}.`;
   $('boxExito').classList.remove('hidden');
-  $('btnGuardar').textContent = 'Pago Registrado';
+  $('btnGuardar').textContent = 'PAGO REGISTRADO';
 });
 
 const cedulaUrl = params.get('cedula');
