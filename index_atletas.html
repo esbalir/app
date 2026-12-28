@@ -207,9 +207,8 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const _0xa = i => document.getElementById(i);
 let _aL = [];
 
-// Misma base por defecto del proyecto central de licencias + soporte dinámico por licencia activada
-const DEFAULT_SUPA_URL = 'https://fudwgwxtpvmtsthptbts.supabase.co';
-const DEFAULT_SUPA_KEY = 'sb_publishable_maa8DtIhdcnW0u0G8sxU2w_-lMCOV_P';
+const DEFAULT_SUPA_URL = 'https://wfhvbncqsnqeqqorjjfu.supabase.co';
+const DEFAULT_SUPA_KEY = 'sb_publishable_FtJ_d-xYjqlqxmwAPfF4Cg_ccEVZhGn';
 const DEFAULT_BUCKET = 'esbalir';
 
 let supaConfig = {};
@@ -220,7 +219,7 @@ try {
   console.warn('No se pudo leer ycd_supa_config:', e);
 }
 
-const clubId = (localStorage.getItem('ycd_club_id') || supaConfig.clubId || 'CLUB-ESBALIR').trim();
+const clubId = (localStorage.getItem('ycd_club_id') || supaConfig.clubId || 'YCDEP-ESBALIR').trim();
 const clubNombre = (localStorage.getItem('ycd_club_nombre') || supaConfig.clubNombre || clubId).trim();
 const deporte = (localStorage.getItem('ycd_deporte') || supaConfig.deporte || 'Deporte').trim();
 
@@ -337,6 +336,7 @@ _0xa('aForm').addEventListener('submit', async (e) => {
       ? 0
       : (_0xa('montoPago').value ? parseFloat(_0xa('montoPago').value) : 0);
 
+    // No se incluye dia_pago ni metodo_ultimo_pago para preservar los valores de Nómina / Pagos
     const payload = {
       club_id: clubId,
       nombre: _0xa('nombre').value.trim(),
@@ -495,6 +495,10 @@ window.resetForm = () => {
 
 toggleExonerado();
 cargarAtletas();
+</script>
+</body>
+</html>
+
 </script>
 </body>
 </html>
