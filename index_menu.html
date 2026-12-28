@@ -40,6 +40,8 @@ body {
       localStorage.removeItem('ycd_club_nombre');
       localStorage.removeItem('ycd_deporte');
       localStorage.removeItem('ycd_supa_config');
+      localStorage.removeItem('portal_actualizado_trigger');
+      sessionStorage.clear();
       window.location.replace('index.html');
     };
 
@@ -207,13 +209,26 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('linkAbrirPortal').href = portalUrl;
 });
 
-document.getElementById('btnLogout').addEventListener('click', () => {
-  localStorage.removeItem('ycd_licencia_validada');
-  localStorage.removeItem('ycd_club_id');
-  localStorage.removeItem('ycd_club_nombre');
-  localStorage.removeItem('ycd_deporte');
-  localStorage.removeItem('ycd_supa_config');
-  window.location.replace('index.html');
+document.getElementById('btnLogout').addEventListener('click', async () => {
+  const keys = [
+    'ycd_licencia_validada',
+    'ycd_club_id',
+    'ycd_club_nombre',
+    'ycd_deporte',
+    'ycd_supa_config',
+    'portal_actualizado_trigger'
+  ];
+  keys.forEach(k => localStorage.removeItem(k));
+  sessionStorage.clear();
+
+  if ('caches' in window) {
+    try {
+      const names = await caches.keys();
+      await Promise.all(names.map(n => caches.delete(n)));
+    } catch {}
+  }
+
+  window.location.replace('index.html?reset=' + Date.now());
 });
 </script>
 
