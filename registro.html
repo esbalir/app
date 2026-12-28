@@ -29,7 +29,7 @@
 </script>
 <style>
   body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; text-transform: uppercase; }
-  input, select { text-transform: uppercase; }
+  input, select, textarea, button, label, p, h1, h2, h3, span, option { text-transform: uppercase; }
   .bg-sports-pattern { background-color: #F1F5F9; background-image: radial-gradient(at 0% 0%, rgba(0, 85, 255, 0.08) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(0, 210, 255, 0.08) 0px, transparent 50%); }
   .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.8); }
 </style>
@@ -139,7 +139,7 @@
                                 <option value="">SELECCIONE SEDE...</option>
                                 <option value="El Sisal">EL SISAL</option>
                                 <option value="Piedras Blancas">PIEDRAS BLANCAS</option>
-                                <option value="Pavia">ESVOLIR</option>
+                                <option value="ESVOLIR">ESVOLIR</option>
                             </select>
                         </div>
                         <div>
@@ -219,6 +219,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const _0xa = i => document.getElementById(i);
+const upper = v => String(v || '').trim().toUpperCase();
 
 // PROYECTO CENTRAL DE LICENCIAS (ACTUAL)
 const MASTER_SUPA_URL = "https://fudwgwxtpvmtsthptbts.supabase.co";
@@ -230,7 +231,7 @@ const FALLBACK_CLUB_KEY = "sb_publishable_FtJ_d-xYjqlqxmwAPfF4Cg_ccEVZhGn";
 const FALLBACK_BUCKET = "esbalir";
 
 const urlParams = new URLSearchParams(window.location.search);
-const clubID = (urlParams.get('club') || localStorage.getItem('ycd_club_id') || 'YCDEP-ESBALIR').trim().toUpperCase();
+const clubID = upper(urlParams.get('club') || localStorage.getItem('ycd_club_id') || 'YCDEP-ESBALIR');
 
 let supabaseClub = null;
 let supaBucket = FALLBACK_BUCKET;
@@ -241,6 +242,15 @@ let montoActual = 0;
 let fechaUltimoPagoActual = null;
 
 _0xa('fechaIngreso').value = new Date().toISOString().split('T')[0];
+
+function normalizarSede(sede) {
+  const s = upper(sede);
+  if (s === 'PAVIA') return 'ESVOLIR';
+  if (s === 'EL SISAL') return 'El Sisal';
+  if (s === 'PIEDRAS BLANCAS') return 'Piedras Blancas';
+  if (s === 'ESVOLIR') return 'ESVOLIR';
+  return sede || '';
+}
 
 async function comprimirYRecortarImagen(file, size = 400, quality = 0.75) {
   return new Promise((resolve, reject) => {
@@ -283,7 +293,7 @@ async function verificarEstadoPortal() {
         supaBucket = FALLBACK_BUCKET;
 
         if (licencia) {
-            _0xa('tituloClub').textContent = (licencia.nombre || clubID).toUpperCase();
+            _0xa('tituloClub').textContent = upper(licencia.nombre || clubID);
             if (typeof licencia.portal_abierto === 'boolean') {
                 estaAbierto = licencia.portal_abierto;
             } else if (typeof licencia.activa === 'boolean') {
@@ -350,19 +360,19 @@ window.buscarAtletaExistente = async function() {
             montoActual = atleta.monto_pago ?? 0;
             fechaUltimoPagoActual = atleta.fecha_ultimo_pago || null;
 
-            _0xa('nombre').value = (atleta.nombre || '').toUpperCase();
-            _0xa('apellido').value = (atleta.apellido || '').toUpperCase();
-            _0xa('telefono').value = (atleta.telefono || '').toUpperCase();
+            _0xa('nombre').value = upper(atleta.nombre);
+            _0xa('apellido').value = upper(atleta.apellido);
+            _0xa('telefono').value = upper(atleta.telefono);
             _0xa('fechaNacimiento').value = atleta.fecha_nacimiento || '';
             _0xa('fechaIngreso').value = atleta.fecha_ingreso || new Date().toISOString().split('T')[0];
-            _0xa('sede').value = atleta.sede || '';
+            _0xa('sede').value = normalizarSede(atleta.sede);
             _0xa('categoria').value = atleta.categoria || '';
-            _0xa('nroCamiseta').value = atleta.nro_camiseta || '';
+            _0xa('nroCamiseta').value = upper(atleta.nro_camiseta);
             _0xa('peso').value = atleta.peso || '';
             _0xa('talla').value = atleta.talla || '';
-            _0xa('nombreRepresentante').value = (atleta.nombre_representante || '').toUpperCase();
-            _0xa('cedulaRepresentante').value = atleta.cedula_representante || '';
-            _0xa('telefonoRepresentante').value = (atleta.telefono_representante || '').toUpperCase();
+            _0xa('nombreRepresentante').value = upper(atleta.nombre_representante);
+            _0xa('cedulaRepresentante').value = upper(atleta.cedula_representante);
+            _0xa('telefonoRepresentante').value = upper(atleta.telefono_representante);
             _0xa('fotoUrlActual').value = atleta.foto_url || '';
 
             if (atleta.foto_url) {
@@ -420,9 +430,9 @@ _0xa('formRegistroAtleta').addEventListener('submit', async (e) => {
     btn.disabled = true;
     btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> PROCESANDO...`;
 
-    const cedula = _0xa('cedulaIdentidad').value.trim();
+    const cedula = upper(_0xa('cedulaIdentidad').value);
     const archivo = _0xa('fotoAtleta').files[0];
-    const sedeAtleta = _0xa('sede').value;
+    const sedeAtleta = normalizarSede(_0xa('sede').value);
 
     try {
         let urlFoto = _0xa('fotoUrlActual').value;
@@ -447,20 +457,20 @@ _0xa('formRegistroAtleta').addEventListener('submit', async (e) => {
 
         const atletaData = {
             club_id: clubID,
-            nombre: _0xa('nombre').value.trim().toUpperCase(),
-            apellido: _0xa('apellido').value.trim().toUpperCase(),
+            nombre: upper(_0xa('nombre').value),
+            apellido: upper(_0xa('apellido').value),
             cedula_identidad: cedula,
-            telefono: _0xa('telefono').value.trim().toUpperCase(),
+            telefono: upper(_0xa('telefono').value),
             fecha_nacimiento: _0xa('fechaNacimiento').value || null,
             fecha_ingreso: _0xa('fechaIngreso').value || null,
             sede: sedeAtleta,
             categoria: _0xa('categoria').value,
-            nro_camiseta: _0xa('nroCamiseta').value.trim(),
+            nro_camiseta: upper(_0xa('nroCamiseta').value),
             peso: _0xa('peso').value ? parseFloat(_0xa('peso').value) : 0,
             talla: _0xa('talla').value ? parseFloat(_0xa('talla').value) : 0,
-            nombre_representante: _0xa('nombreRepresentante').value.trim().toUpperCase(),
-            cedula_representante: _0xa('cedulaRepresentante').value.trim(),
-            telefono_representante: _0xa('telefonoRepresentante').value.trim().toUpperCase(),
+            nombre_representante: upper(_0xa('nombreRepresentante').value),
+            cedula_representante: upper(_0xa('cedulaRepresentante').value),
+            telefono_representante: upper(_0xa('telefonoRepresentante').value),
             frecuencia_pago: frecuenciaActual,
             monto_pago: frecuenciaActual === 'exonerado' ? 0 : montoActual,
             fecha_ultimo_pago: fechaUltimoPagoActual,
@@ -489,7 +499,7 @@ _0xa('formRegistroAtleta').addEventListener('submit', async (e) => {
     } catch (err) {
         console.error(err);
         const mensajeError = err.message || err.error_description || (typeof err === 'object' ? JSON.stringify(err) : err) || 'ERROR DESCONOCIDO';
-        alert("ERROR AL GUARDAR: " + mensajeError);
+        alert("ERROR AL GUARDAR: " + upper(mensajeError));
         btn.disabled = false;
         btn.innerHTML = atletaIDExistente 
             ? `<i class="fas fa-sync-alt"></i> ACTUALIZAR DATOS DEL ATLETA`
