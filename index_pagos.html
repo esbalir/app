@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Registrar Pago - You Control Deportivo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+  (function () {
+    const validada = localStorage.getItem('ycd_licencia_validada');
+    const clubId = localStorage.getItem('ycd_club_id');
+    if (validada !== 'true' || !clubId) {
+      window.location.replace('index.html');
+    }
+  })();
+</script>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8">
+  <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-md border border-gray-200 p-6 md:p-8 space-y-6">
+    <div class="flex items-center justify-between border-b border-gray-200 pb-4">
+      <div class="flex items-center gap-3">
+        <a href="index_nomina.html" class="text-gray-500 hover:text-blue-900">
+          <i class="fas fa-arrow-circle-left text-2xl"></i>
+        </a>
+        <div>
+          <h1 class="text-2xl font-extrabold text-blue-900">Registrar Pago de Mensualidad</h1>
+          <p id="infoClub" class="text-xs font-bold text-amber-700 uppercase">Cargando...</p>
+        </div>
+      </div>
+    </div>
+
+    <form id="formPago" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Cédula del Atleta</label>
+          <input id="cedula" type="text" required inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-blue-800">
+        </div>
+        <button type="button" id="btnBuscar" class="py-2.5 px-4 bg-blue-900 text-white rounded-lg text-sm font-bold hover:bg-blue-800 cursor-pointer">
+          Buscar Atleta
+        </button>
+      </div>
+
+      <p id="msgAtleta" class="text-xs font-semibold text-gray-500"></p>
+
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Nombre del Atleta</label>
+        <input id="nombre" type="text" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm uppercase bg-gray-50 outline-none">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Fecha de Pago</label>
+          <input id="fechaPago" type="date" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Día de Pago Fijo (1 - 28)</label>
+          <input id="diaPagoFijo" type="number" min="1" max="28" required readonly class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-bold bg-amber-50 text-amber-900 outline-none">
+          <label class="inline-flex items-center gap-2 mt-1.5 text-xs text-gray-600 cursor-pointer">
+            <input id="cambiarDiaFijo" type="checkbox" class="rounded">
+            Modificar día fijo del atleta
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Monto Cancelado ($)</label>
+          <input id="monto" type="number" step="0.01" min="0" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm font-bold outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Tipo de Pago</label>
+          <select id="metodoPago" required class="w-full border border-gray-300 rounded-lg p-2.5 text-sm bg-white font-semibold outline-none">
+            <option value="DOLARES">Dólares</option>
+            <option value="PAGO MOVIL">Pago Móvil</option>
+            <option value="BINANCE">Binance</option>
+            <option value="ZELLE">Zelle</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Referencia / Nota (opcional)</label>
+        <input id="referencia" type="text" placeholder="Ej: Ref 004128 / Mes Diciembre" class="w-full border border-gray-300 rounded-lg p-2.5 text-sm outline-none">
+      </div>
+
+      <button id="btnGuardar" type="submit" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-extrabold rounded-xl text-sm uppercase tracking-wide shadow cursor-pointer">
+        Guardar Pago y Actualizar Nómina
+      </button>
+    </form>
+  </div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const $ = id => document.getElementById(id);
+const DEFAULT_SUPA_URL = 'https://wfhvbncqsnqeqqorjjfu.supabase.co';
+const DEFAULT_SUPA_KEY = 'sb_publishable_FtJ_d-xYjqlqxmwAPfF4Cg_ccEVZhGn';
+
+let cfg = {};
+try { cfg = JSON.parse(localStorage.getItem('ycd_supa_config') || '{}'); } catch {}
+
+const clubId = (localStorage.getItem('ycd_club_id') || cfg.clubId || 'YCDEP-ESBALIR').trim();
+const clubNombre = (localStorage.getItem('ycd_club_nombre') || cfg.clubNombre || clubId).trim();
+const supabase = createClient((cfg.supabaseUrl || DEFAULT_SUPA_URL).trim(), (cfg.supabaseKey || DEFAULT_SUPA_KEY).trim());
+
+$('infoClub').textContent = `${clubNombre} · ${clubId}`;
+$('fechaPago').value = new Date().toISOString().split('T')[0];
+$('diaPagoFijo').value = Math.min(new Date().getDate(), 28);
+
+let atletaActual = null;
+
+$('cambiarDiaFijo').addEventListener('change', (e) => {
+  $('diaPagoFijo').readOnly = !e.target.checked;
+  $('diaPagoFijo').classList.toggle('bg-amber-50', !e.target.checked);
+});
+
+async function buscarPorCedula(cedulaParam) {
+  const cedula = (cedulaParam ?? $('cedula').value).trim();
+  if (!cedula) return;
+
+  const { data, error } = await supabase
+    .from('atletas')
+    .select('*')
+    .eq('club_id', clubId)
+    .eq('cedula_identidad', cedula)
+    .maybeSingle();
+
+  if (error || !data) {
+    atletaActual = null;
+    $('msgAtleta').textContent = 'Atleta no encontrado en este club.';
+    $('msgAtleta').className = 'text-xs font-bold text-red-600';
+    return;
+  }
+
+  atletaActual = data;
+  $('cedula').value = data.cedula_identidad || cedula;
+  $('nombre').value = `${data.nombre || ''} ${data.apellido || ''}`.trim().toUpperCase();
+  if (data.monto_pago) $('monto').value = data.monto_pago;
+
+  const diaFijo = data.dia_pago
+    ? Number(data.dia_pago)
+    : Math.min(new Date($('fechaPago').value + 'T00:00:00').getDate(), 28);
+
+  $('diaPagoFijo').value = diaFijo;
+  $('cambiarDiaFijo').checked = false;
+  $('diaPagoFijo').readOnly = true;
+  $('diaPagoFijo').classList.add('bg-amber-50');
+
+  $('msgAtleta').textContent = `Atleta encontrado · Sede: ${data.sede || 'N/A'} · Último pago: ${data.fecha_ultimo_pago || 'Sin registrar'}`;
+  $('msgAtleta').className = 'text-xs font-bold text-emerald-700';
+}
+
+$('btnBuscar').addEventListener('click', () => buscarPorCedula());
+
+$('formPago').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const cedula = $('cedula').value.trim();
+  if (!atletaActual) {
+    await buscarPorCedula(cedula);
+    if (!atletaActual) return;
+  }
+
+  const fechaPago = $('fechaPago').value;
+  const diaFijo = Math.min(Math.max(parseInt($('diaPagoFijo').value, 10) || 5, 1), 28);
+  const monto = parseFloat($('monto').value || '0');
+  const metodoPago = $('metodoPago').value;
+  const referencia = $('referencia').value.trim();
+  const nombre = $('nombre').value.trim().toUpperCase();
+
+  $('btnGuardar').disabled = true;
+
+  const { error: errUpdate } = await supabase
+    .from('atletas')
+    .update({
+      dia_pago: diaFijo,
+      fecha_ultimo_pago: fechaPago,
+      monto_pago: monto,
+      metodo_ultimo_pago: metodoPago
+    })
+    .eq('id', atletaActual.id);
+
+  if (errUpdate) {
+    alert('Error actualizando atleta: ' + errUpdate.message);
+    $('btnGuardar').disabled = false;
+    return;
+  }
+
+  // Registro histórico (si la tabla pagos_atletas existe)
+  const { error: errHist } = await supabase
+    .from('pagos_atletas')
+    .insert([{
+      club_id: clubId,
+      atleta_id: atletaActual.id,
+      cedula_identidad: cedula,
+      nombre_atleta: nombre,
+      fecha_pago: fechaPago,
+      dia_pago_fijo: diaFijo,
+      monto,
+      metodo_pago: metodoPago,
+      referencia
+    }]);
+
+  if (errHist) {
+    console.warn('Pago actualizado en atletas, pero historial no guardado:', errHist.message);
+  }
+
+  alert('Pago registrado y día de pago fijo guardado.');
+  window.location.href = 'index_nomina.html';
+});
+
+const cedulaUrl = new URLSearchParams(location.search).get('cedula');
+if (cedulaUrl) {
+  $('cedula').value = cedulaUrl;
+  buscarPorCedula(cedulaUrl);
+}
+</script>
+</body>
+</html>
