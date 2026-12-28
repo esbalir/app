@@ -46,9 +46,28 @@
             return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        async function limpiarCacheYServiceWorkers() {
+            if ('caches' in window) {
+                try {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map(k => caches.delete(k)));
+                } catch {}
+            }
+            if ('serviceWorker' in navigator) {
+                try {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map(r => r.unregister()));
+                } catch {}
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
             const params = new URLSearchParams(window.location.search);
-            const forzarActivacion = params.get('activar') === '1';
+            const forzarActivacion = params.get('activar') === '1' || params.has('reset');
+
+            if (forzarActivacion) {
+                await limpiarCacheYServiceWorkers();
+            }
 
             const validada = localStorage.getItem('ycd_licencia_validada');
             const clubId = localStorage.getItem('ycd_club_id');
@@ -60,7 +79,7 @@
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error', err));
+                navigator.serviceWorker.register('./sw.js?v=20261228').catch(err => console.log('SW error', err));
             });
         }
     </script>
